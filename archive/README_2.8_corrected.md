@@ -1,0 +1,673 @@
+# Neo-CMEPA 2.8
+
+**Neo-CMEPA** is a deliberately nonstandard phonetic control orthography for converting IPA into a form that generative singing systems such as **Suno** are more likely to pronounce consistently than raw IPA.
+
+It began as a reboot of older CMEPA versions after repeated practical failures with direct IPA input. The guiding principle is **not** elegance, linguistic purity, or internal neatness. The guiding principle is:
+
+> **If a symbol produces better sung output, it wins.**
+
+As a result, Neo-CMEPA is:
+
+- **phonologically informed**
+- **historically aware**
+- **empirically tuned**
+- and often **orthographically cursed**
+
+This repository contains a converter from IPA to **Neo-CMEPA 2.8**.
+
+---
+
+## Core Philosophy
+
+Neo-CMEPA is **not IPA** and is **not intended to replace IPA**.
+
+It is a **control alphabet** designed for a specific hostile environment:
+
+- IPA is often ignored, misread, or partially treated as gibberish by generative singing models.
+- Ordinary spelling invites unwanted English-default pronunciation.
+- Beautifully systematic orthographies often fail in practice.
+- Mixed-script, selectively unnatural orthography can outperform both IPA and normal spelling.
+
+Neo-CMEPA prioritizes:
+
+1. **Pronunciation stability in TTS / music models**
+2. **Reliable handling of Middle English-oriented material**
+3. **Explicit syllable control**
+4. **Practical approximation for messy real-world IPA**
+5. **Empirical success over theoretical elegance**
+
+---
+
+## Version
+
+This README describes **Neo-CMEPA 2.8**.
+
+Neo-CMEPA 2.8 supersedes 2.7. It keeps the 2.7 segment mappings, glide behavior, capitalization, resyllabification, and joined-word behavior while adding a new optional universal gemination pass.
+
+Notable 2.8 changes:
+
+- **Optional universal gemination** is now coda-driven: it starts from an existing coda consonant and copies that consonant forward into the next syllable or same-line word when Middle-English-style phonotactics allow it.
+- The same option extends across adjacent words on the same line. When a coda consonant is actually copied into the following word, the affected words are rendered as a **single prosodically joined word** with apostrophes and no space.
+- The option does **not** choose a following onset consonant and copy it backward. It also never creates onset `ll`; copied /l/ in a following onset renders as plain `l`.
+- If forward cross-boundary gemination would create an awkward following onset cluster, the converter may instead double the left syllable's coda grapheme inside that same syllable. This fallback is limited to safe Latin-character spellings.
+- Same-syllable duplicated `k` is written `ck`, not `kk`.
+
+Retained from 2.7:
+
+- **/v/ maps to Greek beta `β`**, replacing Latin `v` as the Neo-CMEPA voiced fricative symbol.
+- **/f/ is contextual**:
+  - syllable-onset /f/ -> `f`
+  - syllable-coda or word-coda /f/ -> `ff`
+- **Short /ɔ/ maps to literal `ɔ`**, not ordinary Latin `o`. This is intentional because literal `ɔ` works in the target systems and is used in real-world orthographies.
+- **Middle-English dark-l heuristic**:
+  - syllable-onset /l/ -> `l`
+  - syllable-coda or word-coda /l/ -> `ll`
+  - explicit IPA dark l /ɫ/ follows the same rule
+  - onset /ɫ/ is still rendered as plain `l`, never `ll`, to avoid triggering Spanish-like onset-`ll` behavior in Suno's latent space.
+- **Explicit /ɫ/ is mapped**, but the converter does not depend on input IPA containing /ɫ/ because AI-generated IPA often omits or misuses it.
+
+Retained from 2.6:
+
+- **Consonantal yod is Latin `y`**, not Serbian Cyrillic `ј`.
+- **Yod remains split contextually**:
+  - syllable-coda / diphthongal yod -> `й`
+  - onset / consonantal yod -> `y`
+- **/w/ is split the same way as yod**:
+  - syllable-coda / diphthongal w-glide -> Belarusian short-u `ў`
+  - onset / consonantal w -> `w`
+- **Output capitalizes the first word of every line** by capitalizing the first alphabetic character on each output line.
+- **Optional resyllabification** can bias syllable division away from open checked-vowel syllables rather than using only the Maximum Onset Principle. Short non-schwa repair can apply across adjacent words; long-monophthong repair is word-internal only.
+- **Optional diphthong-glide gemination** can copy final diphthongal `й` / `ў` into a following vowel-starting syllable as consonantal `y` / `w`.
+- When optional short-vowel cross-word movement, glide gemination, or cross-word universal gemination happens, the affected words are rendered as a **single prosodically joined word** with apostrophes and no space.
+
+Retained from the 2.5 audit:
+
+- **/r/ maps to Cyrillic `р`**, not Greek `ρ`.
+- **/ʃ/ and /ʒ/ are split**:
+  - /ʃ/ -> `ш`
+  - /ʒ/ -> `ž`
+- Fallback binning remains audited so broad IPA approximations are more logically grouped:
+  - /ɒ/ stays in the /ɔ/ bin rather than the /a/ bin
+  - /ʉ/ falls on the /u/ and w side rather than the /i/ and yod side
+  - /ʌ/ and /ɐ/ fall to the open /a/ bin rather than the /ɛ/ bin
+  - /ɜ/ and /ɞ/ reduce to schwa `ă`
+  - rhotic approximations use Cyrillic `р`
+
+---
+
+# Alphabet
+
+## Consonants
+
+### Core consonants
+
+| IPA | Neo-CMEPA 2.8 |
+|---|---|
+| /p/ | `p` |
+| /b/ | `b` |
+| /t/ | `t` |
+| /d/ | `d` |
+| /k/ | `k` |
+| /g/ | `g` |
+| /f/ onset | `f` |
+| /f/ coda | `ff` |
+| /v/ | `β` |
+| /m/ | `m` |
+| /n/ | `n` |
+| /l/ onset | `l` |
+| /l/ coda / Middle-English dark-l heuristic | `ll` |
+| /r/ | `р` |
+| /w/ onset/consonantal | `w` |
+| /w/ coda/offglide | `ў` |
+| /j/ onset/consonantal | `y` |
+| /j/ coda/offglide | `й` |
+| /z/ | `z` |
+| /h/ | `h` |
+
+### Special consonants
+
+| IPA | Neo-CMEPA 2.8 | Notes |
+|---|---|---|
+| /θ/ | `θ` | chosen for output behavior, not aesthetics |
+| /ð/ | `δ` | stable voiced dental |
+| /ʃ/ | `ш` | voiceless sh-like fricative |
+| /ʒ/ | `ž` | voiced zh-like fricative |
+| /tʃ/ | `ч` | also used for tied/untied affricate variants |
+| /dʒ/ | `џ` | explicit separate representation |
+| /ŋ/ | `ң` | velar nasal |
+| /x/, /ç/ | `kh` | intentionally merged for stability |
+| /ʍ/ | `hw` | explicit voiceless consonantal `w` |
+| /ɫ/ onset | `l` | explicit dark l is suppressed in onset |
+| /ɫ/ coda | `ll` | explicit dark l, also inferred from plain coda /l/ |
+
+---
+
+## The `/s/` Rule
+
+Neo-CMEPA uses **contextual allography** for **/s/**.
+
+This is intentional.
+
+### Rule
+
+- **syllable-initial /s/ before a vowel** -> `σ`
+- **syllable-initial /s/ before a consonant** -> `с`
+- **all other /s/** -> `ß`
+
+### Examples
+
+| IPA | Output | Reason |
+|---|---|---|
+| /sa/ | `Σа` at line start, otherwise `σа` | syllable-initial before vowel |
+| /sta/ | `Сtа` at line start, otherwise `сtа` | syllable-initial before consonant |
+| /as/ | `Аß` at line start, otherwise `аß` | final / coda /s/ |
+| /hɔrs/ | `Hɔрß` at line start, otherwise `hɔрß` | final /s/ |
+
+The capitalization shown at line start is a 2.8 output-formatting rule. The underlying /s/ mapping is unchanged.
+
+---
+
+## The 2.8 F-Coda Rule
+
+Neo-CMEPA 2.8 doubles **/f/** in syllable coda and word coda position.
+
+### Rule
+
+- **onset /f/** -> `f`
+- **syllable-coda or word-coda /f/** -> `ff`
+
+### Examples
+
+| IPA | Output | Reason |
+|---|---|---|
+| /fa/ | `Fа` at line start, otherwise `fа` | onset /f/ |
+| /af/ | `Аff` at line start, otherwise `аff` | coda /f/ |
+| /af.a/ | `Аff'а` at line start, otherwise `аff'а` | syllable-coda /f/ |
+| /a.fa/ | `А'fа` at line start, otherwise `а'fа` | onset /f/ after a syllable boundary |
+
+The same positional behavior is used when /ɸ/ is approximated into Neo-CMEPA /f/ territory.
+
+---
+
+## The 2.8 Middle-English Dark-L Heuristic
+
+Neo-CMEPA 2.8 assumes Middle-English-oriented material. Because AI-generated IPA is often sloppy about dark l, the converter infers dark-l behavior from syllable position instead of waiting for explicit /ɫ/.
+
+### Rule
+
+- **onset /l/** -> `l`
+- **coda /l/** -> `ll`
+- **onset /ɫ/** -> `l`
+- **coda /ɫ/** -> `ll`
+
+### Examples
+
+| IPA | Output | Reason |
+|---|---|---|
+| /la/ | `Lа` at line start, otherwise `lа` | onset /l/ stays plain |
+| /al/ | `Аll` at line start, otherwise `аll` | coda /l/ uses dark-l spelling |
+| /ɫa/ | `Lа` at line start, otherwise `lа` | explicit dark l is suppressed in onset |
+| /aɫ/ | `Аll` at line start, otherwise `аll` | explicit dark l in coda |
+| /al.a/ | `Аll'а` at line start, otherwise `аll'а` | syllable-coda dark-l heuristic |
+| /a.la/ | `А'lа` at line start, otherwise `а'lа` | onset /l/ remains plain |
+
+The converter deliberately avoids `ll` in syllable onset because that tends to pull Suno toward a Spanish-like onset sound.
+
+---
+
+## The 2.8 Yod Rule
+
+Neo-CMEPA 2.8 splits yod into two output symbols.
+
+### Rule
+
+- **Onset /j/** -> Latin `y`
+- **Palatalization-derived yod before a vowel** -> Latin `y`
+- **Coda /j/ and front offglides in falling diphthongs** -> Cyrillic short-i `й`
+
+### Examples
+
+| IPA | Output | Reason |
+|---|---|---|
+| /ja/ | `Yа` at line start, otherwise `yа` | onset yod |
+| /nja/ | `Nyа` at line start, otherwise `nyа` | consonantal yod before vowel |
+| /aj/ | `Ай` at line start, otherwise `ай` | coda yod |
+| /aɪ/ | `Ай` at line start, otherwise `ай` | repaired falling diphthong |
+| /ɔɪ/ | `Ɔй` at line start, otherwise `ɔй` | repaired falling diphthong |
+| /ajm/ | `Айm` at line start, otherwise `айm` | coda yod before final consonant |
+
+Nonsyllabic front vowels are first normalized to yod, then rendered according to syllable position.
+
+---
+
+## The 2.8 W-Glide Rule
+
+Neo-CMEPA 2.8 now treats /w/ like yod: consonantal onset /w/ and diphthongal /w/ offglide are deliberately separated.
+
+### Rule
+
+- **Onset /w/** -> Latin `w`
+- **Coda /w/ and back offglides in falling diphthongs** -> Belarusian short-u `ў`
+
+### Examples
+
+| IPA | Output | Reason |
+|---|---|---|
+| /wa/ | `Wа` at line start, otherwise `wа` | consonantal onset /w/ |
+| /aw/ | `Аў` at line start, otherwise `аў` | coda /w/ offglide |
+| /aʊ/ | `Аў` at line start, otherwise `аў` | repaired falling diphthong |
+| /awt/ | `Аўt` at line start, otherwise `аўt` | diphthongal /w/ before final consonant |
+| /ʍa/ | `Hwа` at line start, otherwise `hwа` | voiceless consonantal /w/ cluster |
+
+Nonsyllabic back vowels are first normalized to /w/, then rendered according to syllable position.
+
+---
+
+## Vowels
+
+### Short vowels
+
+| IPA | Neo-CMEPA 2.8 |
+|---|---|
+| /a/ | `а` |
+| /ɛ/ | `э` |
+| /ɪ/ | `і` |
+| /ɔ/ | `ɔ` |
+| /ʊ/ | `у` |
+| /ə/ | `ă` |
+
+### Long open vowels
+
+| IPA | Neo-CMEPA 2.8 |
+|---|---|
+| /aː/ | `α` |
+| /ɛː/ | `αι` |
+| /ɔː/ | `ò` |
+
+### Long close / tense vowels
+
+| IPA | Neo-CMEPA 2.8 |
+|---|---|
+| /eː/ | `é` |
+| /iː/ | `í` |
+| /oː/ | `ó` |
+| /uː/ | `ú` |
+
+---
+
+## Diphthongs
+
+Diphthongs are written compositionally according to the mapped vowel symbol plus the appropriate glide.
+
+Typical examples:
+
+| IPA | Neo-CMEPA 2.8 |
+|---|---|
+| /aɪ/ | `ай` |
+| /aʊ/ | `аў` |
+| /ɔɪ/ | `ɔй` |
+| /aj/ | `ай` |
+| /aw/ | `аў` |
+
+Unmarked closing diphthongs in sloppy IPA are repaired only for high offglides. This avoids incorrectly collapsing ordinary adjacent mid-vowel sequences.
+
+---
+
+# Syllable Marking
+
+## Universal syllable boundary rule
+
+Neo-CMEPA places an apostrophe:
+
+> **between every syllable**
+
+This applies whether the IPA already marks syllables or not.
+
+### Examples
+
+| IPA | Output |
+|---|---|
+| /faː.dər/ | `Fα'dăр` at line start, otherwise `fα'dăр` |
+| /rɔː.tə/ | `Рò'tă` at line start, otherwise `рò'tă` |
+| /dʒeː.nə.ra.li/ | `Џé'nă'рa'li` at line start, otherwise `џé'nă'рa'li` |
+
+The apostrophe is used for **syllable structure control**, not stress marking.
+
+---
+
+## Optional 2.8 Resyllabification
+
+By default, the converter uses a standard Maximum Onset Principle style analysis when IPA syllable marks are absent.
+
+Neo-CMEPA 2.8 adds an optional setting:
+
+```python
+RESYLLABIFY_OUTPUT = True
+```
+
+When enabled, the converter biases syllable division away from open checked-vowel syllables when possible:
+
+- short non-schwa vowels prefer to gain a following consonant as coda when available
+- long monophthongs also prefer to avoid open syllable placement when available, but **only inside the same word**
+- schwa is exempt from the short-vowel pressure
+- explicit IPA syllable marks are still respected
+- cross-word consonant movement applies only to short non-schwa open syllables in adjacent words on the same line
+
+When a consonant moves across a word boundary, the two words are rendered as a single prosodic word:
+
+| IPA | Default output | With `RESYLLABIFY_OUTPUT = True` |
+|---|---|---|
+| /ata/ | `А'tа` | `Аt'а` |
+| /a pa/ | `А pа` | `Аp'а` |
+| /faːdər/ | `Fα'dăр` | `Fαd'ăр` |
+| /meː toː ðə/ | `Mé tó δă` | `Mé tó δă` |
+
+The cross-word version removes the space only when a phoneme actually moves across the boundary. Long-vowel repair does not remove spaces across word boundaries.
+
+---
+
+## Optional Diphthong-Glide Gemination
+
+Neo-CMEPA 2.8 also adds a separate optional setting:
+
+```python
+GEMINATE_DIPHTHONG_GLIDES = True
+```
+
+When enabled, if a syllable or word ends in a diphthongal yod or w-glide and the next syllable starts with a vowel, the converter copies a consonantal glide to the start of the next syllable:
+
+- final diphthongal `й` -> next onset `y`
+- final diphthongal `ў` -> next onset `w`
+
+When this happens across a word boundary, the affected words are joined with an apostrophe and the space is removed.
+
+| IPA | Default output | With `GEMINATE_DIPHTHONG_GLIDES = True` |
+|---|---|---|
+| /aj a/ | `Ай а` | `Ай'yа` |
+| /aw a/ | `Аў а` | `Аў'wа` |
+| /aj.a/ | `Ай'а` | `Ай'yа` |
+
+This option can be used independently or together with 2.8 resyllabification.
+
+---
+
+## Optional Universal Gemination
+
+Neo-CMEPA 2.8 adds a third optional setting:
+
+```python
+UNIVERSAL_GEMINATION = True
+```
+
+When enabled, the converter looks only at the **coda of the previous syllable**. If that syllable ends in a geminatable consonant, the converter tries to copy that coda consonant forward into the following syllable or same-line word.
+
+This is intentionally not an onset-driven rule. Universal gemination does **not** take the first consonant of the next syllable and copy it backward into the previous syllable. It starts from the existing coda and goes forward from there.
+
+This applies both inside words and across adjacent words on the same line. It never applies across line breaks, and punctuation blocks the join just as it does for the other optional cross-word repairs.
+
+When universal gemination succeeds across a word boundary, the two words are rendered as one prosodically joined word with apostrophes and no space.
+
+| IPA | Default output | With `UNIVERSAL_GEMINATION = True` | Reason |
+|---|---|---|---|
+| /ap.a/ | `Аp'а` | `Аp'pа` | coda /p/ is copied forward into a vowel-starting syllable |
+| /ap.ə/ | `Аp'ă` | `Аp'pă` | bare schwa still receives the copied coda consonant |
+| /al.a/ | `Аll'а` | `Аll'lа` | coda /l/ is copied forward as onset plain `l`, never onset `ll` |
+| /as.pa/ | `Аß'pа` | `Аß'сpа` | coda /s/ can blend with following /p/ as an `sp`-type onset |
+| /ap a/ | `Аp а` | `Аp'pа` | cross-word coda copying joins the words |
+
+### Same-syllable fallback
+
+If copying the left coda consonant forward would create an awkward onset cluster in the next syllable, the converter does **not** force a cross-boundary geminate. Instead, when the coda spelling is a safe simple Latin-character spelling, it doubles that coda grapheme inside the **left** syllable.
+
+This fallback does not join separate words. Word-internal syllables still remain apostrophe-separated as usual.
+
+| IPA | Default output | With `UNIVERSAL_GEMINATION = True` | Reason |
+|---|---|---|---|
+| /ap.ta/ | `Аp'tа` | `Аpp'tа` | /pt/ is not treated as a feasible following onset, so coda `p` doubles in the left syllable |
+| /ap ta/ | `Аp tа` | `Аpp tа` | same-syllable fallback occurs, but the words remain separated |
+| /ak.ta/ | `Аk'tа` | `Аck'tа` | same-syllable duplicated coda `k` uses `ck`, not `kk` |
+| /ak ta/ | `Аk tа` | `Аck tа` | same-syllable fallback does not create a cross-word join |
+
+The same-syllable fallback is deliberately limited. It is allowed for safe Latin-character coda spellings such as `pp`, `bb`, `tt`, `dd`, `ck`, `gg`, `mm`, `nn`, `ßß`, `zz`, and `žž`. It is not used for non-Latin coda spellings such as `β`, `θ`, `δ`, `ш`, `ч`, `џ`, `ң`, or Cyrillic `р`. Contextual codas that already render doubled by core rules, especially coda `ff` and coda `ll`, are not doubled again. This keeps fallback doubling from creating `fff`, `lll`, onset `ll`, or other misleading spellings.
+
+This option can be used independently or together with resyllabification and diphthong-glide gemination.
+
+---
+
+# Historical Initial Consonant Handling
+
+Neo-CMEPA explicitly forces apostrophes in some initial clusters that are notorious in modern English for losing the first consonant.
+
+## Rule
+
+- `kn` -> `k'n`
+- `gn` -> `g'n`
+
+This is done even if a naive syllabifier might otherwise keep them together.
+
+### Examples
+
+| IPA | Neo-CMEPA 2.8 |
+|---|---|
+| /knixt/ | `K'nіkht` at line start, otherwise `k'nіkht` |
+| /gnat/ | `G'nаt` at line start, otherwise `g'nаt` |
+
+This rule exists to preserve historically intended consonants that modern-English-biased models often suppress.
+
+---
+
+# IPA Intake Rules
+
+When the input is already in IPA, the converter treats it as the source of truth and converts it directly.
+
+The converter will:
+
+- strip IPA framing such as `/.../` and `[...]`
+- ignore primary and secondary stress marks
+- preserve whitespace, line breaks, and stanza breaks
+- preserve punctuation
+- capitalize the first word of every output line
+- respect explicit IPA syllable marks where present
+- infer syllable boundaries when absent
+- optionally resyllabify inferred syllables using 2.8 checked-vowel-biased behavior
+- optionally geminate final diphthongal yod/w glides into following vowel-starting syllables
+- optionally apply universal consonant gemination across syllable boundaries and same-line word boundaries
+- convert tied and untied affricates equivalently
+- repair unmarked high closing diphthongs such as /aɪ/ and /aʊ/
+- approximate unsupported IPA symbols to the nearest useful Neo-CMEPA value where possible
+- report warnings for approximations or unhandled symbols
+
+---
+
+# Affricates
+
+These are explicitly recognized in both tied and untied forms.
+
+| IPA input | Neo-CMEPA 2.8 |
+|---|---|
+| `tʃ`, `t͡ʃ`, `t͜ʃ`, `ʧ` | `ч` |
+| `dʒ`, `d͡ʒ`, `d͜ʒ`, `ʤ` | `џ` |
+| `t͡s`, `t͜s`, `ʦ` | `ts` |
+| `d͡z`, `d͜z`, `ʣ` | `dz` |
+
+---
+
+# Approximation Policy
+
+Neo-CMEPA 2.8 is intentionally forgiving.
+
+If the IPA contains symbols that are not directly represented in the core Neo-CMEPA inventory, the converter approximates them to the nearest supported value whenever possible.
+
+## Audited fallback bins
+
+### Rhotic bin
+
+| IPA | Approximation |
+|---|---|
+| /ɹ ɻ ɾ ɽ ʀ ʁ/ | `р` |
+
+All rhotic fallbacks use Cyrillic `р` to match the primary /r/ mapping.
+
+### Sibilant / postalveolar bin
+
+| IPA | Approximation |
+|---|---|
+| /ʃ/ | `ш` |
+| /ʒ/ | `ž` |
+| /ʂ ɕ/ | `ш` |
+| /ʐ ʑ/ | `ž` |
+
+The voiced and voiceless sh-like series are not collapsed together.
+
+### Vowel fallback bins
+
+| IPA | Approximation |
+|---|---|
+| /ɑ æ ɐ ʌ/ | short /a/ territory -> `а`; long -> `α` |
+| /ɒ/ | /ɔ/ territory -> `ɔ`; long -> `ò` |
+| /ɜ ɞ/ | schwa territory -> `ă` |
+| /e œ ø/ | /ɛ/ or /eː/ territory depending on length |
+| /y ʏ ɨ/ | /ɪ/ or /iː/ territory depending on length; nonsyllabic forms become yod |
+| /ʉ/ | /ʊ/ or /uː/ territory depending on length; nonsyllabic forms become w-glide |
+| /ɵ ɤ/ | /ɔ/ or /oː/ territory depending on length; short -> `ɔ` |
+| /ɯ/ | /ʊ/ or /uː/ territory depending on length |
+
+Central and rounded high vowels are no longer all forced into the same front/yod bin.
+
+### Other common consonant approximations
+
+| IPA | Approximation |
+|---|---|
+| /ɡ/ | normalized to `g` |
+| /c q ɢ ɟ/ | approximated to `k` or `g` territory |
+| /ʈ ɖ/ | approximated to `t` / `d` |
+| /ɲ ɳ/ | approximated to `n` |
+| /ɬ/ | approximated to contextual /s/ territory |
+| /ɮ/ | approximated to `z` |
+| /ɫ/ | contextually mapped as dark-l territory: onset `l`, coda `ll` |
+| /ʎ ʟ ɭ/ | approximated to contextual /l/ territory |
+| /β/ | mapped to Neo-CMEPA voiced fricative `β` |
+| /ɸ/ | approximated to contextual /f/ territory: onset `f`, coda `ff` |
+| /ʋ ɰ/ | approximated to `w`, then rendered contextually as `w` or `ў` |
+| /ʝ/ | approximated as consonantal yod `y` |
+| /ɥ/ | approximated as yod + `w` |
+| /ɦ/ | approximated to `h` |
+| /ʔ/ | approximated to `h` |
+| /χ ħ ʜ ɧ ɣ/ | approximated toward `kh` |
+| syllabic consonants | rendered as `ă + consonant` |
+| nonsyllabic front vowels | approximated to yod, then rendered as `й` or `y` by position |
+| nonsyllabic back vowels | approximated to `w`, then rendered as `ў` or `w` by position |
+
+If a symbol still cannot be handled, it is marked explicitly rather than silently deleted.
+
+---
+
+# Why Neo-CMEPA Looks Like This
+
+Because raw IPA often fails in the target environment.
+
+Neo-CMEPA is the product of repeated practical discoveries such as:
+
+- the “correct” symbol often performs worse than the ugly one
+- certain scripts are overinterpreted by the model
+- some symbols become whole syllables instead of consonants
+- some letters carry unwanted language priors
+- positional variants can outperform one-symbol-fits-all mapping
+
+So Neo-CMEPA should be understood as:
+
+> **a hostile-environment phonetic control orthography**
+
+not as a normal phonetic alphabet.
+
+---
+
+# Design Notes
+
+## Why mixed scripts?
+
+Because mixed scripts often reduce English-default guessing and force the model into more controlled segmental behavior.
+
+## Why not just use IPA?
+
+Because in practice, models such as Suno often read IPA inconsistently or partially ignore it.
+
+## Why not make the system fully elegant and systematic?
+
+Because elegance is not the main goal.
+
+The main goal is:
+
+- **stable sung pronunciation**
+- **predictable phonetic steering**
+- **usable output on real model behavior**
+
+If a bizarre grapheme performs better, it is preferred.
+
+---
+
+# Example
+
+## Input IPA
+
+```text
+/swɛt sɔŋ fal al knixt gnat ʍeːl wɔːrd rɛːd rɔːtə faːdər θaŋk ja aɪ aʊ ʒa/
+```
+
+## Example Neo-CMEPA 2.8 output
+
+```text
+Сwэт σɔң fаll аll k'nіkht g'nаt hwél wòрd рαιd рò'tă fα'dăр θаңk yа ай аў žа
+```
+
+Exact output may vary depending on approximation decisions and optional syllabification behavior in the current script version.
+
+---
+
+# Usage
+
+Open the notebook in Colab, paste IPA into the input cell, choose the 2.8 options, and run it.
+
+The notebook will:
+
+1. convert the input into Neo-CMEPA 2.8
+2. capitalize the first word of every output line
+3. print the result
+4. save the result to `neo_cmepa_output.txt`
+5. print warnings for approximations or unsupported IPA
+
+## Notebook options
+
+```python
+RESYLLABIFY_OUTPUT = False
+GEMINATE_DIPHTHONG_GLIDES = False
+UNIVERSAL_GEMINATION = False
+CAPITALIZE_LINES = True
+```
+
+- Set `RESYLLABIFY_OUTPUT = True` to enable 2.8 checked-vowel-biased resyllabification, including across adjacent words in the same line.
+- Set `GEMINATE_DIPHTHONG_GLIDES = True` to copy final diphthongal yod/w glides before vowel-starting syllables.
+- Set `UNIVERSAL_GEMINATION = True` to copy existing coda consonants forward across syllable boundaries and same-line word boundaries where feasible, with same-syllable Latin coda doubling as a fallback.
+- Leave `CAPITALIZE_LINES = True` for standard 2.8 line capitalization.
+
+---
+
+# Scope
+
+Neo-CMEPA 2.8 is primarily tuned for:
+
+- Middle English-oriented pronunciation work
+- lyric preparation for TTS / singing models
+- IPA cleanup into a more behaviorally reliable orthography
+
+It may also be useful more broadly, but it is **not** intended as a universal phonetic standard.
+
+---
+
+# Final Principle
+
+Neo-CMEPA is built on one practical belief:
+
+> **A symbol is good if the model sings it correctly.**
+
+Everything else is secondary.

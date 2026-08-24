@@ -1,0 +1,39 @@
+# Changelog
+
+## 2.9 — 2026-06-15
+
+- Treat IPA undertie `‿` as an ignored delimiter.
+- Render syllable-initial historical `/kn/` as conditional `κν`.
+- Retain `g'n` for historical initial `/gn/`.
+
+## 2.8 — 2026-06-14
+
+- Add optional coda-driven universal gemination.
+- Add same-syllable fallback reinforcement when forward copying is blocked.
+- Preserve coda-only directionality and avoid onset `ll`.
+
+## 2.7 — 2026-06-14
+
+- Map `/v/` to Greek `β`.
+- Make `/f/` and `/l/` context-sensitive in onset versus coda.
+- Map short `/ɔ/` to literal `ɔ`.
+
+## 2.6 — 2026-06-14
+
+- Split consonantal and diphthongal `w`/yod forms.
+- Restore Latin `y` for consonantal yod.
+- Add line capitalization and optional resyllabification/glide gemination.
+
+## 2.5 — 2026-06-13
+
+- Audit approximation bins.
+- Map rhotics to Cyrillic `р` and split `/ʃ/` from `/ʒ/`.
+
+## 2.2–2.4 — 2026-06-11 to 2026-06-12
+
+- Repair closing diphthongs and broaden IPA intake.
+- Versions 2.3 and 2.4 were exploratory branches; 2.5 was audited against 2.2.
+
+## 2.1 — 2026-03-25
+
+- First public GitHub release.
