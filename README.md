@@ -1,5 +1,8 @@
 # Neo-CMEPA 2.1
 
+**Licensing:** [owner-controlled code: Expat (MIT) OR Apache-2.0; original non-code: CC-BY-4.0](LICENSING.md). [Third-party and project-specific exceptions](THIRD_PARTY_NOTICES.md) apply; existing grants and notices are preserved.
+
+
 **Neo-CMEPA** is a deliberately nonstandard phonetic control orthography for converting IPA into a form that generative singing systems such as **Suno** are more likely to pronounce consistently than raw IPA.
 
 It began as a reboot of older CMEPA versions after repeated practical failures with direct IPA input. The guiding principle is **not** elegance, linguistic purity, or internal neatness. The guiding principle is:
