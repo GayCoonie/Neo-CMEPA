@@ -1,6 +1,6 @@
 # Neo-CMEPA 2.1
 
-**Licensing:** [owner-controlled code: Expat (MIT) OR Apache-2.0; original non-code: CC-BY-4.0](LICENSING.md). [Third-party and project-specific exceptions](THIRD_PARTY_NOTICES.md) apply; existing grants and notices are preserved.
+**Licensing:** Owner-controlled code is **Expat (MIT) OR Apache-2.0** (`MIT OR Apache-2.0`): choose [Expat](LICENSE) or [Apache-2.0](LICENSE-APACHE). Original non-code is [CC BY 4.0](LICENSE-CC-BY-4.0). [Scope and prior grants](LICENSING.md) and [third-party exceptions](THIRD_PARTY_NOTICES.md) apply; these files do not relicense dependencies.
 
 
 **Neo-CMEPA** is a deliberately nonstandard phonetic control orthography for converting IPA into a form that generative singing systems such as **Suno** are more likely to pronounce consistently than raw IPA.
