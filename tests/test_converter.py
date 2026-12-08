@@ -110,6 +110,48 @@ class ConverterTests(unittest.TestCase):
             "Аck tа",
         )
 
+    def test_intervocalic_glide_copy_precedes_onset_assignment(self):
+        for resyllabify in (False, True):
+            self.assertEqual(self.convert(
+                "/eje ewe e.je e.we ej.e ew.e eɪ̯e ejje adjɛ agwɔd/",
+                geminate_diphthong_glides=True, resyllabify_output=resyllabify,
+            ), "Эй'yэ эў'wэ э'yэ э'wэ эй'yэ эў'wэ эй'yэ эй'yэ аd'yэ "
+               + ("аg'wɔd" if resyllabify else "а'gwɔd"))
+
+    def test_strict_vowels_and_explicit_glides(self):
+        self.assertEqual(self.convert(
+            "/diuf di.uf djuf di̯uf diwf diu̯f aːiu ə.aei u̯ɔd aȋə/",
+            strict_diphthongs=True, capitalize_lines=False,
+        ), "dі'уff dі'уff dyуff dyуff dіўff dіўff α'і'у ă'а'э'і wɔd ай'ă")
+        self.assertEqual(self.convert("/diuf/"), "Dіўff")
+        self.assertEqual(self.convert("/aɪ̯ə-eje/", strict_diphthongs=True,
+                                     geminate_diphthong_glides=True), "Ай'yă-эй'yэ")
+
+    def test_unmarked_output_ignores_boundaries_before_repair(self):
+        for mark in ('.', '·', '|'):
+            with self.subTest(mark=mark):
+                self.assertEqual(self.convert(f'/di{mark}uf a{mark}jə/',
+                    no_syllabification=True, geminate_diphthong_glides=True), "Dіўff айyă")
+                self.assertEqual(self.convert(f'/di{mark}uf/',
+                    strict_diphthongs=True, no_syllabification=True), "Dіуff")
+
+    def test_unmarked_output_preserves_whitespace_and_blocks_extra_copies(self):
+        self.assertEqual(self.convert(
+            "  /aj/  \t/a/  /ak/ /a/\r\n/aw/\n\n/a/ /aw/, /a/ /ap.ta/-/ewe/  ",
+            no_syllabification=True, resyllabify_output=True, universal_gemination=True,
+            geminate_diphthong_glides=True, capitalize_lines=False,
+        ), "  ай  \tyа  аk а\r\nаў\n\nа аў, а аptа-эўwэ  ")
+        self.assertEqual(self.convert("/aɪtə aɪə eje/", no_syllabification=True),
+                         "Айtă айă эyэ")
+
+    def test_unmarked_output_preserves_phoneme_spellings(self):
+        text = "/af al afa ala af.a a.la fa la afla aɸa aɫa ap ata at.ta/"
+        expected = "Аff аll аffа аllа аffа аllа fа lа аflа аffа аllа аp аtа аttа"
+        for universal in (False, True):
+            self.assertEqual(self.convert(text, no_syllabification=True,
+                                          universal_gemination=universal), expected)
+        self.assertEqual(self.convert("/afa ala/"), "А'fа а'lа")
+
     def test_notes_reset_between_calls(self):
         _, first_notes = self.converter.convert_text("/aɪ/")
         _, second_notes = self.converter.convert_text("/a/")

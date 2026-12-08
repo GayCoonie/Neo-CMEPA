@@ -34,12 +34,22 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--geminate-diphthong-glides",
         action="store_true",
-        help="Copy final diphthong glides before vowel-starting syllables.",
+        help="Copy intervocalic and diphthong-final glides before a vowel.",
     )
     parser.add_argument(
         "--universal-gemination",
         action="store_true",
         help="Enable experimental coda-driven universal gemination.",
+    )
+    parser.add_argument(
+        "--strict-diphthongs",
+        action="store_true",
+        help="Give each syllabic vowel its own nucleus. Write glides as j/w or nonsyllabic vowels.",
+    )
+    parser.add_argument(
+        "--no-syllabification",
+        action="store_true",
+        help="Ignore syllable marks and preserve word spacing. Keep coda/intervocalic ff and ll.",
     )
     parser.add_argument(
         "--no-capitalize-lines",
@@ -57,7 +67,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     text = (
-        args.input.read_text(encoding="utf-8")
+        args.input.read_bytes().decode("utf-8")
         if args.input is not None
         else sys.stdin.read()
     )
@@ -69,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
         geminate_diphthong_glides=args.geminate_diphthong_glides,
         universal_gemination=args.universal_gemination,
         capitalize_lines=not args.no_capitalize_lines,
+        strict_diphthongs=args.strict_diphthongs,
+        no_syllabification=args.no_syllabification,
     )
 
     if args.output is not None:

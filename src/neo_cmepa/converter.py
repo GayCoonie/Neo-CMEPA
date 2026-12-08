@@ -9,7 +9,7 @@ import unicodedata
 
 
 class NeoCMEPAConverter:
-    VERSION = '3.0'
+    VERSION = '3.0.1'
     IPA_DELIMS = {'/', '[', ']', '⟨', '⟩', '‿'}
     STRESS_MARKS = {'ˈ', 'ˌ', '‖', '¦', 'ʼ'}
     SYL_MARKS = {'.', '·', '|'}
@@ -161,6 +161,8 @@ class NeoCMEPAConverter:
         geminate_diphthong_glides=False,
         universal_gemination=False,
         capitalize_lines=True,
+        strict_diphthongs=False,
+        no_syllabification=False,
     ):
         """Convert IPA text into Neo-CMEPA.
 
@@ -174,7 +176,8 @@ class NeoCMEPAConverter:
                 across a word boundary inside a line, joining the two rendered
                 words with an apostrophe. Long-monophthong repair is word-internal
                 only.
-            geminate_diphthong_glides: When True, a final /j/ or /w/ offglide
+            geminate_diphthong_glides: When True, an unmarked intervocalic /j w/
+                supplies both coda and onset spellings. A final /j/ or /w/ offglide
                 before a vowel-starting next syllable is repeated as consonantal
                 y/w at that next syllable onset. Across word boundaries, the
                 joined sequence is rendered as one prosodic word.
@@ -184,6 +187,13 @@ class NeoCMEPAConverter:
                 syllable begins with an incompatible consonant cluster, safe
                 Latin coda graphemes may be doubled inside the left syllable
                 instead; same-syllable k becomes ck rather than kk.
+            strict_diphthongs: Treat each syllabic vowel as a nucleus. Use /j w/
+                or explicitly nonsyllabic vowels for glides.
+            no_syllabification: Ignore input syllable marks, omit output syllable
+                separators, preserve whitespace, and suppress optional consonant
+                gemination except for glide copying. Coda and intervocalic /f l/
+                retain their ff/ll spellings. Inferred syllables still guide
+                contextual spellings.
             capitalize_lines: When True, capitalize the first alphabetic
                 character of every output line.
         """
@@ -191,22 +201,14 @@ class NeoCMEPAConverter:
         self._seen = set()
         text = unicodedata.normalize('NFC', text)
 
-        if resyllabify_output or geminate_diphthong_glides or universal_gemination:
-            converted = self.convert_text_structural(
-                text,
-                resyllabify_output=resyllabify_output,
-                geminate_diphthong_glides=geminate_diphthong_glides,
-                universal_gemination=universal_gemination,
-            )
-        else:
-            parts = re.split(r'(\s+)', text)
-            out = []
-            for part in parts:
-                if part == '' or part.isspace():
-                    out.append(part)
-                else:
-                    out.append(self.convert_chunk(part))
-            converted = ''.join(out)
+        converted = self.convert_text_structural(
+            text,
+            resyllabify_output=resyllabify_output,
+            geminate_diphthong_glides=geminate_diphthong_glides,
+            universal_gemination=universal_gemination,
+            strict_diphthongs=strict_diphthongs,
+            no_syllabification=no_syllabification,
+        )
 
         if capitalize_lines:
             converted = self.capitalize_first_word_each_line(converted)
@@ -222,56 +224,42 @@ class NeoCMEPAConverter:
                 return line[:i] + ch.upper() + line[i + 1:]
         return line
 
-    def convert_text_structural(self, text, *, resyllabify_output=False, geminate_diphthong_glides=False, universal_gemination=False):
-        # Work line-by-line so optional cross-word repairs never cross a newline.
-        converted_lines = []
-        lines = text.split('\n')
-        for line in lines:
-            converted_lines.append(
-                self.convert_line_structural(
-                    line,
-                    resyllabify_output=resyllabify_output,
-                    geminate_diphthong_glides=geminate_diphthong_glides,
-                    universal_gemination=universal_gemination,
-                )
-            )
-        return '\n'.join(converted_lines)
+    def convert_text_structural(self, text, **options):
+        # A line break always ends cross-word processing.
+        return '\n'.join(self.convert_line_structural(line, **options) for line in text.split('\n'))
 
-    def convert_line_structural(self, line, *, resyllabify_output=False, geminate_diphthong_glides=False, universal_gemination=False):
-        parts = re.split(r'(\s+)', line)
+    def convert_line_structural(self, line, *, resyllabify_output=False, geminate_diphthong_glides=False,
+                                universal_gemination=False, strict_diphthongs=False, no_syllabification=False):
+        word_options = dict(
+            resyllabify_output=resyllabify_output,
+            geminate_diphthong_glides=geminate_diphthong_glides,
+            universal_gemination=universal_gemination,
+            strict_diphthongs=strict_diphthongs,
+            no_syllabification=no_syllabification,
+        )
         entries = []
-        for part in parts:
-            if part == '':
+        for part in re.split(r'(\s+)', line):
+            if not part:
                 continue
             if part.isspace():
                 entries.append({'kind': 'sep', 'text': part})
                 continue
-            word_entry = self.parse_chunk_structure(
-                part,
-                resyllabify_output=resyllabify_output,
-                geminate_diphthong_glides=geminate_diphthong_glides,
-                universal_gemination=universal_gemination,
-            )
+            word_entry = self.parse_chunk_structure(part, **word_options)
             if word_entry is None:
-                rendered = self.convert_chunk(
-                    part,
-                    resyllabify_output=resyllabify_output,
-                    geminate_diphthong_glides=geminate_diphthong_glides,
-                    universal_gemination=universal_gemination,
-                )
-                entries.append({'kind': 'raw', 'text': rendered})
-            else:
-                entries.append(word_entry)
+                rendered = self.convert_chunk(part, **word_options)
+                word_entry = {'kind': 'raw', 'text': rendered}
+            entries.append(word_entry)
 
         self.apply_cross_word_repairs(
             entries,
-            resyllabify_output=resyllabify_output,
+            resyllabify_output=resyllabify_output and not no_syllabification,
             geminate_diphthong_glides=geminate_diphthong_glides,
-            universal_gemination=universal_gemination,
+            universal_gemination=universal_gemination and not no_syllabification,
+            preserve_spacing=no_syllabification,
         )
-        return ''.join(self.render_entry(e) for e in entries)
+        return ''.join(self.render_entry(e, no_syllabification=no_syllabification) for e in entries)
 
-    def parse_chunk_structure(self, chunk, *, resyllabify_output=False, geminate_diphthong_glides=False, universal_gemination=False):
+    def parse_chunk_structure(self, chunk, **options):
         if chunk == '':
             return {'kind': 'word', 'leading': '', 'trailing': '', 'syllables': [], 'join_prev': False}
 
@@ -285,12 +273,7 @@ class NeoCMEPAConverter:
         if not core:
             return {'kind': 'raw', 'text': leading + trailing}
 
-        syllables = self.prepare_syllables(
-            core,
-            resyllabify_output=resyllabify_output,
-            geminate_diphthong_glides=geminate_diphthong_glides,
-            universal_gemination=universal_gemination,
-        )
+        syllables = self.prepare_syllables(core, **options)
         return {
             'kind': 'word',
             'leading': leading,
@@ -323,15 +306,15 @@ class NeoCMEPAConverter:
 
         return leading, core, trailing
 
-    def render_entry(self, entry):
+    def render_entry(self, entry, *, no_syllabification=False):
         if entry['kind'] in {'sep', 'raw'}:
             return entry['text']
-        core = "'".join(self.render_syllable(s) for s in entry['syllables'] if s)
+        core = self.render_word(entry['syllables'], no_syllabification)
         if entry.get('join_prev') and core:
             core = "'" + core
         return entry['leading'] + core + entry['trailing']
 
-    def apply_cross_word_repairs(self, entries, *, resyllabify_output=False, geminate_diphthong_glides=False, universal_gemination=False):
+    def apply_cross_word_repairs(self, entries, *, resyllabify_output=False, geminate_diphthong_glides=False, universal_gemination=False, preserve_spacing=False):
         for i in range(0, len(entries) - 2):
             left = entries[i]
             sep = entries[i + 1]
@@ -347,6 +330,8 @@ class NeoCMEPAConverter:
             # Punctuation/delimiters block prosodic joining.
             if left.get('trailing') or right.get('leading'):
                 continue
+            if any(ch in '\r\v\f\x1c\x1d\x1e\x85\u2028\u2029' for ch in sep['text']):
+                continue
             if not left.get('syllables') or not right.get('syllables'):
                 continue
 
@@ -357,7 +342,7 @@ class NeoCMEPAConverter:
 
             if geminate_diphthong_glides and self.geminate_glide_across_word_boundary(left, right):
                 joined = True
-                self.note('2.9 glide gemination joined a diphthong-final word to the following vowel-starting word.')
+                self.note('Copied a word-final glide into the following vowel-starting word.')
 
             if universal_gemination:
                 gemination_result = self.universal_gemination_across_word_boundary(left, right)
@@ -367,7 +352,7 @@ class NeoCMEPAConverter:
                 elif gemination_result == 'same':
                     self.note('2.9 universal gemination used same-syllable Latin coda doubling at a word boundary without joining the words.')
 
-            if joined:
+            if joined and not preserve_spacing:
                 sep['text'] = ''
                 right['join_prev'] = True
 
@@ -527,52 +512,42 @@ class NeoCMEPAConverter:
                     rebuilt.append(self.convert_chunk(p, **options))
             return ''.join(rebuilt)
 
-        leading = ''
-        trailing = ''
-        core = chunk
-
-        while core and core[0] in self.IPA_DELIMS:
-            core = core[1:]
-        while core and core[-1] in self.IPA_DELIMS:
-            core = core[:-1]
-
-        while core and core[0] in self.EDGE_PUNCT:
-            leading += core[0]
-            core = core[1:]
-        while core and core[-1] in self.EDGE_PUNCT:
-            trailing = core[-1] + trailing
-            core = core[:-1]
-
-        while core and core[0] in self.IPA_DELIMS:
-            core = core[1:]
-        while core and core[-1] in self.IPA_DELIMS:
-            core = core[:-1]
-
-        if not core:
-            return leading + trailing
-
+        leading, core, trailing = self.split_chunk_edges(chunk)
         return leading + self.convert_word(core, **options) + trailing
 
-    def convert_word(self, word, *, resyllabify_output=False, geminate_diphthong_glides=False, universal_gemination=False):
-        syllables = self.prepare_syllables(
-            word,
-            resyllabify_output=resyllabify_output,
-            geminate_diphthong_glides=geminate_diphthong_glides,
-            universal_gemination=universal_gemination,
-        )
-        rendered = []
-        for syll in syllables:
-            rendered.append(self.render_syllable(syll))
-        return "'".join(rendered)
+    def convert_word(self, word, *, no_syllabification=False, **options):
+        syllables = self.prepare_syllables(word, no_syllabification=no_syllabification, **options)
+        return self.render_word(syllables, no_syllabification)
 
-    def prepare_syllables(self, word, *, resyllabify_output=False, geminate_diphthong_glides=False, universal_gemination=False):
-        tokens = self.tokenize_word(word)
-        tokens = self.insert_historical_boundaries(tokens)
-        units = self.tokens_to_units(tokens)
-        syllables = self.syllabify(units, resyllabify_output=resyllabify_output)
+    def render_word(self, syllables, no_syllabification):
+        separator = '' if no_syllabification else "'"
+        rendered = []
+        previous_ends_in_vowel = False
+        for syllable in syllables:
+            if syllable:
+                rendered.append(self.render_syllable(
+                    syllable, after_vowel=no_syllabification and previous_ends_in_vowel,
+                ))
+                previous_ends_in_vowel = syllable[-1]['vowel']
+        return separator.join(rendered)
+
+    def prepare_syllables(self, word, *, resyllabify_output=False, geminate_diphthong_glides=False,
+                          universal_gemination=False, strict_diphthongs=False, no_syllabification=False):
+        if no_syllabification:
+            word = ''.join(ch for ch in word if ch not in self.SYL_MARKS)
+        tokens = self.insert_historical_boundaries(self.tokenize_word(word))
+        units = self.tokens_to_units(tokens, strict_diphthongs=strict_diphthongs)
+        if geminate_diphthong_glides:
+            # Reserve a bare intervocalic glide for the left nucleus before
+            # maximum onset can take it. Explicit boundaries interrupt the triple.
+            for left, glide, right in zip(units, units[1:], units[2:]):
+                if left['vowel'] and glide['token'] in {'j', 'w'} and right['vowel']:
+                    glide['offglide'] = True
+        syllables = self.syllabify(units, resyllabify_output=resyllabify_output and not no_syllabification,
+                                  strict_diphthongs=strict_diphthongs)
         if geminate_diphthong_glides:
             syllables = self.geminate_glides_between_syllables(syllables)
-        if universal_gemination:
+        if universal_gemination and not no_syllabification:
             syllables = self.apply_universal_gemination_between_syllables(syllables)
         return syllables
 
@@ -682,7 +657,7 @@ class NeoCMEPAConverter:
                 self.note('A nonsyllabic back vowel was approximated to glide w.')
                 return ['w̯']
 
-        if syllabic:
+        if syllabic and stripped not in self.VOWELS:
             self.note('Syllabic consonants were rendered as schwa + consonant.')
             base = stripped
             out = ['ə', base]
@@ -716,7 +691,7 @@ class NeoCMEPAConverter:
                     out.append('|')
         return out
 
-    def tokens_to_units(self, tokens):
+    def tokens_to_units(self, tokens, *, strict_diphthongs=False):
         units = []
         for tok in tokens:
             if tok == ':':
@@ -734,7 +709,7 @@ class NeoCMEPAConverter:
                 units.append({'token': tok[0], 'vowel': False, 'long': False, 'offglide': attached})
                 continue
             units.append({'token': tok, 'vowel': tok in self.VOWELS, 'long': False})
-        return self.repair_sloppy_closing_diphthongs(units)
+        return units if strict_diphthongs else self.repair_sloppy_closing_diphthongs(units)
 
     def repair_sloppy_closing_diphthongs(self, units):
         if not units:
@@ -779,7 +754,7 @@ class NeoCMEPAConverter:
             return 'w'
         return vowel
 
-    def syllabify(self, units, *, resyllabify_output=False):
+    def syllabify(self, units, *, resyllabify_output=False, strict_diphthongs=False):
         """Honor explicit boundaries and attach falling offglides before assigning onsets."""
         if any(u['token'] == '|' for u in units):
             sylls = []
@@ -787,12 +762,12 @@ class NeoCMEPAConverter:
             for u in units:
                 if u['token'] == '|':
                     if cur:
-                        sylls.extend(self.syllabify(cur, resyllabify_output=resyllabify_output))
+                        sylls.extend(self.syllabify(cur, resyllabify_output=resyllabify_output, strict_diphthongs=strict_diphthongs))
                         cur = []
                 else:
                     cur.append(u)
             if cur:
-                sylls.extend(self.syllabify(cur, resyllabify_output=resyllabify_output))
+                sylls.extend(self.syllabify(cur, resyllabify_output=resyllabify_output, strict_diphthongs=strict_diphthongs))
             return sylls if sylls else [[]]
 
         nuclei = []
@@ -800,7 +775,7 @@ class NeoCMEPAConverter:
         while i < len(units):
             if units[i]['vowel']:
                 j = i + 1
-                while j < len(units) and units[j]['vowel']:
+                while not strict_diphthongs and j < len(units) and units[j]['vowel']:
                     j += 1
                 while j < len(units) and units[j].get('offglide'):
                     j += 1
@@ -923,13 +898,14 @@ class NeoCMEPAConverter:
             return tokens in self.LEGAL_ONSETS_3
         return False
 
-    def render_syllable(self, syll):
+    def render_syllable(self, syll, *, after_vowel=False):
         rendered = []
         i = 0
         while i < len(syll):
             unit = syll[i]
             tok = unit['token']
             prefix = unit.get('prefix', '')
+            intervocalic_onset = after_vowel and i == 0 and len(syll) > 1 and syll[1]['vowel']
 
             if self.is_conditional_kn_cluster(syll, i) or self.is_initial_n_cluster(syll, i, 'g'):
                 first, second = 'κν' if tok == 'k' else 'гн'
@@ -944,14 +920,14 @@ class NeoCMEPAConverter:
                 self.note("Approximated voiceless lateral fricative 'ɬ' to contextual /s/ territory.")
                 text = self.map_s_context(syll, i)
             elif tok == 'f':
-                text = self.map_f_context(syll, i)
+                text = 'ff' if intervocalic_onset else self.map_f_context(syll, i)
             elif tok == 'ɸ':
                 self.note("Approximated bilabial fricative 'ɸ' to contextual Neo-CMEPA /f/.")
-                text = self.map_f_context(syll, i)
+                text = 'ff' if intervocalic_onset else self.map_f_context(syll, i)
             elif tok in {'l', 'ɫ', 'ʎ', 'ʟ', 'ɭ'}:
                 if tok in self.APPROX_CONSONANTS:
                     self.note(self.APPROX_CONSONANTS[tok][1])
-                text = self.map_l_context(syll, i)
+                text = 'll' if intervocalic_onset else self.map_l_context(syll, i)
             elif tok == 'j':
                 text = self.map_yod_context(syll, i)
             elif tok == 'w':

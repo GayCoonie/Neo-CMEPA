@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.1
+
+- Recognize intervocalic /j w/ before onset assignment when glide copying is enabled.
+- Add strict diphthong input and output without syllable markers to the package, CLI and notebook.
+- Preserve word spacing and single-phoneme ff/ll spellings in the new output mode.
+
 ## 3.0 — 2026-12-07
 
 - Add short/long front rounded bins ö/ő and ü/ű, Latin a for short ash and αι for long ash.

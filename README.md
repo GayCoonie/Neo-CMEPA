@@ -1,4 +1,4 @@
-# Neo-CMEPA 3.0
+# Neo-CMEPA 3.0.1
 
 **Licensing:** Owner-controlled code is **Expat (MIT) OR Apache-2.0** (`MIT OR Apache-2.0`): choose [Expat](LICENSE) or [Apache-2.0](LICENSE-APACHE). Original non-code is [CC BY 4.0](LICENSE-CC-BY-4.0). [Scope and prior grants](LICENSING.md) and [third-party exceptions](THIRD_PARTY_NOTICES.md) apply; these files do not relicense dependencies.
 
@@ -331,7 +331,21 @@ Unmarked closing diphthongs in sloppy IPA are repaired only for high offglides. 
 
 # Syllable Marking
 
-## Universal syllable boundary rule
+## Input and output modes
+
+The Python keywords and CLI flags below can be combined. All three options are off by default.
+
+| Option | Effect |
+|---|---|
+| `strict_diphthongs=True` / `--strict-diphthongs` | Each syllabic vowel is a separate nucleus. Write an opening or closing glide with /j w/ or a supported explicitly nonsyllabic vowel such as [i̯ u̯]. |
+| `no_syllabification=True` / `--no-syllabification` | Ignore syllable marks inside words, omit output apostrophes, and preserve the original word and line spacing. Sentence punctuation and compound hyphens are retained. |
+| `geminate_diphthong_glides=True` / `--geminate-diphthong-glides` | A single unmarked intervocalic /j w/ gets both the coda and the onset spelling. A closing glide can also be copied before a following vowel. |
+
+With strict input, /diuf/ and /di.uf/ both yield `dі'уff`, /djuf/ and [di̯uf] yield `dyуff`, and /diwf/ and [diu̯f] yield `dіўff` (lowercase examples). Without output syllable markers, strict /diuf/ gives `dіуff`. Without strict input, removing the dot from /di.uf/ lets ordinary diphthong repair give `dіўff`.
+
+In output without syllable markers, /af al afa ala/ gives `аff аll аffа аllа`. Each `ff` or `ll` spells one coda or intervocalic phoneme. Word-initial /fa la/ gives `fа lа`. This mode skips checked-vowel resyllabification and universal consonant gemination. With glide copying enabled, /eje ewe/ gives `эйyэ эўwэ`, and /aj a/ gives `ай yа` with its original space. Punctuation and line breaks block cross-word copying.
+
+## Default syllable boundary rule
 
 Neo-CMEPA places an apostrophe:
 
@@ -395,10 +409,12 @@ When enabled, if a syllable or word ends in a diphthongal yod or w-glide and the
 - final diphthongal `й` -> next onset `y`
 - final diphthongal `ў` -> next onset `w`
 
-When this happens across a word boundary, the affected words are joined with an apostrophe and the space is removed.
+With syllable markers enabled, cross-word copying joins the affected words with an apostrophe. Without syllable markers, the original whitespace stays in place.
 
 | IPA | Default output | With `GEMINATE_DIPHTHONG_GLIDES = True` |
 |---|---|---|
+| /eje/ | `Э'yэ` | `Эй'yэ` |
+| /e.je/ | `Э'yэ` | `Э'yэ` |
 | /aj a/ | `Ай а` | `Ай'yа` |
 | /aw a/ | `Аў а` | `Аў'wа` |
 | /aɪə/, /aɪ̯ə/ | `Ай'ă` | `Ай'yă` |
@@ -683,6 +699,8 @@ The notebook will:
 RESYLLABIFY_OUTPUT = False
 GEMINATE_DIPHTHONG_GLIDES = False
 UNIVERSAL_GEMINATION = False
+STRICT_DIPHTHONGS = False
+NO_SYLLABIFICATION = False
 CAPITALIZE_LINES = True
 ```
 
