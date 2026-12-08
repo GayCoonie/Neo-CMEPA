@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.2
+
+- Pass fully square-bracketed lyric lines through verbatim unless a strict majority of nonblank lines is bracketed, in which case the whole input uses ordinary IPA conversion.
+
 ## 3.0.1
 
 - Recognize intervocalic /j w/ before onset assignment when glide copying is enabled.

@@ -152,6 +152,29 @@ class ConverterTests(unittest.TestCase):
                                           universal_gemination=universal), expected)
         self.assertEqual(self.convert("/afa ala/"), "А'fа а'lа")
 
+    def test_suno_tags_are_verbatim_with_all_structural_options(self):
+        tag = "  [verse 1: cafe\u0301 🎵]\t\r\n"
+        source = tag + "eje\r\n\r\ndiuf\r\n[chorus]"
+        text, notes = self.converter.convert_text(source, strict_diphthongs=True,
+            no_syllabification=True, geminate_diphthong_glides=True,
+            universal_gemination=True, resyllabify_output=True)
+        self.assertEqual(text, tag + "Эйyэ\r\n\r\nDіуff\r\n[chorus]")
+        self.assertFalse(any("🎵" in note for note in notes))
+
+    def test_bracket_majority_counts_nonblank_lines_across_the_song(self):
+        source = "[aɪ]\n\n  \n[ewe]\na\n"
+        self.assertEqual(self.convert(source), "Ай\n\n  \nЭ'wэ\nА\n")
+        self.assertEqual(self.convert("[aɪ]"), "Ай")
+        self.assertEqual(self.convert("[verse]\na"), "[verse]\nА")
+        self.assertEqual(self.convert("[verse]\na\na"), "[verse]\nА\nА")
+        self.assertEqual(self.convert(" \n\t"), " \n\t")
+
+    def test_only_wholly_bracketed_lines_bypass_conversion(self):
+        self.assertEqual(self.convert("[a] a [a]\n[verse]\na"),
+                         "А а а\n[verse]\nА")
+        self.assertEqual(self.convert("[quiet [echo]] [repeat]\na"),
+                         "[quiet [echo]] [repeat]\nА")
+
     def test_notes_reset_between_calls(self):
         _, first_notes = self.converter.convert_text("/aɪ/")
         _, second_notes = self.converter.convert_text("/a/")

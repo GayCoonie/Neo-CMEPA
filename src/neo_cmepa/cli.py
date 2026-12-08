@@ -84,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     if args.output is not None:
-        args.output.write_text(converted, encoding="utf-8")
+        args.output.write_bytes(converted.encode("utf-8"))
     else:
         sys.stdout.write(converted)
 

@@ -1,4 +1,4 @@
-# Neo-CMEPA 3.0.1
+# Neo-CMEPA 3.0.2
 
 **Licensing:** Owner-controlled code is **Expat (MIT) OR Apache-2.0** (`MIT OR Apache-2.0`): choose [Expat](LICENSE) or [Apache-2.0](LICENSE-APACHE). Original non-code is [CC BY 4.0](LICENSE-CC-BY-4.0). [Scope and prior grants](LICENSING.md) and [third-party exceptions](THIRD_PARTY_NOTICES.md) apply; these files do not relicense dependencies.
 
@@ -330,6 +330,14 @@ Unmarked closing diphthongs in sloppy IPA are repaired only for high offglides. 
 ---
 
 # Syllable Marking
+
+## Suno section and performance tags
+
+Paste section labels such as `[Verse 1]` and `[softly, with harmony]` on their own lines. The converter copies those lines exactly, including case, indentation, and punctuation. The rule applies across the whole input and works with every conversion mode.
+
+- If at most half of the **nonblank** lines are fully enclosed in square brackets, those lines pass through unchanged.
+- If more than half are bracketed, the converter reads the entire input as IPA. A single line such as `[aɪ]` therefore still converts to `Ай`.
+- A label and lyrics on the same line, such as `[Verse] aɪ`, go through ordinary conversion.
 
 ## Input and output modes
 

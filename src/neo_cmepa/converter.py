@@ -9,7 +9,7 @@ import unicodedata
 
 
 class NeoCMEPAConverter:
-    VERSION = '3.0.1'
+    VERSION = '3.0.2'
     IPA_DELIMS = {'/', '[', ']', '⟨', '⟩', '‿'}
     STRESS_MARKS = {'ˈ', 'ˌ', '‖', '¦', 'ʼ'}
     SYL_MARKS = {'.', '·', '|'}
@@ -170,6 +170,8 @@ class NeoCMEPAConverter:
             text: IPA text. Marked and inferred closing offglides stay with
                 the preceding vowel during syllabification. Line breaks, stanza breaks,
                 and spacing are preserved unless a cross-word repair joins words.
+                Fully square-bracketed lines pass through verbatim unless they
+                make up more than half of the nonblank lines in the input.
             resyllabify_output: When True, use the 2.9 checked-vowel-biased
                 syllabifier instead of plain Maximum Onset Principle. Short
                 non-schwa open-syllable repair may also pull an initial consonant
@@ -199,10 +201,10 @@ class NeoCMEPAConverter:
         """
         self.warnings = []
         self._seen = set()
-        text = unicodedata.normalize('NFC', text)
 
         converted = self.convert_text_structural(
             text,
+            capitalize_lines=capitalize_lines,
             resyllabify_output=resyllabify_output,
             geminate_diphthong_glides=geminate_diphthong_glides,
             universal_gemination=universal_gemination,
@@ -210,8 +212,6 @@ class NeoCMEPAConverter:
             no_syllabification=no_syllabification,
         )
 
-        if capitalize_lines:
-            converted = self.capitalize_first_word_each_line(converted)
         return converted, self.warnings
 
     def capitalize_first_word_each_line(self, text):
@@ -224,9 +224,35 @@ class NeoCMEPAConverter:
                 return line[:i] + ch.upper() + line[i + 1:]
         return line
 
-    def convert_text_structural(self, text, **options):
-        # A line break always ends cross-word processing.
-        return '\n'.join(self.convert_line_structural(line, **options) for line in text.split('\n'))
+    @staticmethod
+    def is_bracketed_line(line):
+        content = line.strip()
+        if not (content.startswith('[') and content.endswith(']')):
+            return False
+        depth = 0
+        for ch in content:
+            if ch == '[':
+                depth += 1
+            elif ch == ']':
+                depth -= 1
+                if depth < 0:
+                    return False
+            elif depth == 0 and not ch.isspace():
+                return False
+        return depth == 0
+
+    def convert_text_structural(self, text, *, capitalize_lines=False, **options):
+        lines = text.splitlines(keepends=True)
+        bracketed = {i for i, line in enumerate(lines) if self.is_bracketed_line(line)}
+        if 2 * len(bracketed) > sum(bool(line.strip()) for line in lines):
+            bracketed.clear()
+
+        for i, line in enumerate(lines):
+            if i in bracketed:
+                continue
+            converted = self.convert_line_structural(unicodedata.normalize('NFC', line), **options)
+            lines[i] = self.capitalize_first_word(converted) if capitalize_lines else converted
+        return ''.join(lines)
 
     def convert_line_structural(self, line, *, resyllabify_output=False, geminate_diphthong_glides=False,
                                 universal_gemination=False, strict_diphthongs=False, no_syllabification=False):
