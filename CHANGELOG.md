@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0 — 2026-12-07
+
+- Add short/long front rounded bins ö/ő and ü/ű, Latin a for short ash and αι for long ash.
+- Give /ɣ/ and /ç/ dedicated Greek glyphs γ and χ. Use Cyrillic гн for syllable-initial /gn/.
+- Keep recognized closing offglides with their nucleus before another vowel, including within partially marked words. Optional gemination copies the glide into a following onset.
+- Apply the selected structural options within each dash-separated component.
+
 ## 2.9 — 2026-06-15
 
 - Treat IPA undertie `‿` as an ignored delimiter.

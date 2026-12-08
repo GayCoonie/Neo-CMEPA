@@ -1,4 +1,7 @@
-# Neo-CMEPA 2.9
+# Neo-CMEPA 3.0
+
+**Licensing:** Owner-controlled code is **Expat (MIT) OR Apache-2.0** (`MIT OR Apache-2.0`): choose [Expat](LICENSE) or [Apache-2.0](LICENSE-APACHE). Original non-code is [CC BY 4.0](LICENSE-CC-BY-4.0). [Scope and prior grants](LICENSING.md) and [third-party exceptions](THIRD_PARTY_NOTICES.md) apply; these files do not relicense dependencies.
+
 
 **Neo-CMEPA** is a deliberately nonstandard phonetic control orthography for converting IPA into a form that generative singing systems such as **Suno** are more likely to pronounce consistently than raw IPA.
 
@@ -13,7 +16,7 @@ As a result, Neo-CMEPA is:
 - **empirically tuned**
 - and often **orthographically cursed**
 
-This repository contains a converter from IPA to **Neo-CMEPA 2.9**.
+This repository contains a converter from IPA to **Neo-CMEPA 3.0**.
 
 ---
 
@@ -40,16 +43,13 @@ Neo-CMEPA prioritizes:
 
 ## Version
 
-This README describes **Neo-CMEPA 2.9**.
+Neo-CMEPA 3.0 builds on the 2.9 IPA converter. The tables below give lowercase mappings. The first letter of each output line is capitalized by default.
 
-Neo-CMEPA 2.9 supersedes 2.8. It keeps the 2.8 segment mappings, glide behavior, capitalization, resyllabification, joined-word behavior, and optional gemination behavior while changing undertie handling and historical `kn` treatment.
-
-Notable 2.9 changes:
-
-- **IPA undertie `‿` is now an ignored IPA delimiter**, not a syllable marker. Use `.`, `·`, or `|` for explicit IPA syllable boundaries.
-- **Historical `kn` no longer renders as `k'n`.** Syllable-initial /kn/ now uses conditional Greek cluster spelling `κν`.
-- This does **not** change ordinary /k/ or /n/ mappings: /k/ still maps to `k`, and /n/ still maps to `n` outside the specific `kn` cluster rule.
-- **Historical initial `gn` remains `g'n` for now.**
+- Short /ø œ/ and /y ʏ/ use `ö` and `ü`. Their long counterparts use `ő` and `ű`.
+- Short /æ/ uses Latin `a` (U+0061). Short /a/ uses Cyrillic `а` (U+0430). Long /æː/ shares `αι` with /ɛː/.
+- /ɣ/ uses Greek gamma `γ`, /ç/ uses Greek chi `χ`, and /x/ keeps `kh`.
+- Syllable-initial /gn/ uses Cyrillic `гн`, alongside Greek `κν` for /kn/.
+- A marked or inferred falling offglide stays with its nucleus when another vowel follows. Optional glide copying still supplies an onset to the following syllable.
 
 Retained from 2.8:
 
@@ -108,7 +108,7 @@ Retained from the 2.5 audit:
 
 ### Core consonants
 
-| IPA | Neo-CMEPA 2.9 |
+| IPA | Neo-CMEPA 3.0 |
 |---|---|
 | /p/ | `p` |
 | /b/ | `b` |
@@ -117,6 +117,7 @@ Retained from the 2.5 audit:
 | /k/ | `k` |
 | /g/ | `g` |
 | syllable-initial /kn/ cluster | `κν` |
+| syllable-initial /gn/ cluster | `гн` |
 | /f/ onset | `f` |
 | /f/ coda | `ff` |
 | /v/ | `β` |
@@ -134,7 +135,7 @@ Retained from the 2.5 audit:
 
 ### Special consonants
 
-| IPA | Neo-CMEPA 2.9 | Notes |
+| IPA | Neo-CMEPA 3.0 | Notes |
 |---|---|---|
 | /θ/ | `θ` | chosen for output behavior, not aesthetics |
 | /ð/ | `δ` | stable voiced dental |
@@ -143,7 +144,9 @@ Retained from the 2.5 audit:
 | /tʃ/ | `ч` | also used for tied/untied affricate variants |
 | /dʒ/ | `џ` | explicit separate representation |
 | /ŋ/ | `ң` | velar nasal |
-| /x/, /ç/ | `kh` | intentionally merged for stability |
+| /x/ | `kh` | voiceless velar |
+| /ɣ/ | `γ` | voiced velar |
+| /ç/ | `χ` | voiceless palatal |
 | /ʍ/ | `hw` | explicit voiceless consonantal `w` |
 | /ɫ/ onset | `l` | explicit dark l is suppressed in onset |
 | /ɫ/ coda | `ll` | explicit dark l, also inferred from plain coda /l/ |
@@ -171,13 +174,13 @@ This is intentional.
 | /as/ | `Аß` at line start, otherwise `аß` | final / coda /s/ |
 | /hɔrs/ | `Hɔрß` at line start, otherwise `hɔрß` | final /s/ |
 
-The capitalization shown at line start is a 2.9 output-formatting rule. The underlying /s/ mapping is unchanged.
+The capitalization shown at line start is a 3.0 output-formatting rule. The underlying /s/ mapping is unchanged.
 
 ---
 
-## The 2.9 F-Coda Rule
+## The F-Coda Rule
 
-Neo-CMEPA 2.9 doubles **/f/** in syllable coda and word coda position.
+Neo-CMEPA 3.0 doubles **/f/** in syllable coda and word coda position.
 
 ### Rule
 
@@ -197,9 +200,9 @@ The same positional behavior is used when /ɸ/ is approximated into Neo-CMEPA /f
 
 ---
 
-## The 2.9 Middle-English Dark-L Heuristic
+## The Middle-English Dark-L Heuristic
 
-Neo-CMEPA 2.9 assumes Middle-English-oriented material. Because AI-generated IPA is often sloppy about dark l, the converter infers dark-l behavior from syllable position instead of waiting for explicit /ɫ/.
+Neo-CMEPA 3.0 assumes Middle-English-oriented material. Because AI-generated IPA is often sloppy about dark l, the converter infers dark-l behavior from syllable position instead of waiting for explicit /ɫ/.
 
 ### Rule
 
@@ -223,9 +226,9 @@ The converter deliberately avoids `ll` in syllable onset because that tends to p
 
 ---
 
-## The 2.9 Yod Rule
+## The Yod Rule
 
-Neo-CMEPA 2.9 splits yod into two output symbols.
+Neo-CMEPA 3.0 splits yod into two output symbols.
 
 ### Rule
 
@@ -248,9 +251,9 @@ Nonsyllabic front vowels are first normalized to yod, then rendered according to
 
 ---
 
-## The 2.9 W-Glide Rule
+## The W-Glide Rule
 
-Neo-CMEPA 2.9 now treats /w/ like yod: consonantal onset /w/ and diphthongal /w/ offglide are deliberately separated.
+Neo-CMEPA 3.0 treats /w/ like yod: consonantal onset /w/ and diphthongal /w/ offglide are deliberately separated.
 
 ### Rule
 
@@ -275,9 +278,12 @@ Nonsyllabic back vowels are first normalized to /w/, then rendered according to 
 
 ### Short vowels
 
-| IPA | Neo-CMEPA 2.9 |
+| IPA | Neo-CMEPA 3.0 |
 |---|---|
-| /a/ | `а` |
+| /a/ | `а` (Cyrillic) |
+| /æ/ | `a` (Latin) |
+| /ø œ/ | `ö` |
+| /y ʏ/ | `ü` |
 | /ɛ/ | `э` |
 | /ɪ/ | `і` |
 | /ɔ/ | `ɔ` |
@@ -286,18 +292,20 @@ Nonsyllabic back vowels are first normalized to /w/, then rendered according to 
 
 ### Long open vowels
 
-| IPA | Neo-CMEPA 2.9 |
+| IPA | Neo-CMEPA 3.0 |
 |---|---|
 | /aː/ | `α` |
-| /ɛː/ | `αι` |
+| /ɛː æː/ | `αι` |
 | /ɔː/ | `ò` |
 
-### Long close / tense vowels
+### Long close and front rounded vowels
 
-| IPA | Neo-CMEPA 2.9 |
+| IPA | Neo-CMEPA 3.0 |
 |---|---|
 | /eː/ | `é` |
 | /iː/ | `í` |
+| /øː œː/ | `ő` |
+| /yː ʏː/ | `ű` |
 | /oː/ | `ó` |
 | /uː/ | `ú` |
 
@@ -309,7 +317,7 @@ Diphthongs are written compositionally according to the mapped vowel symbol plus
 
 Typical examples:
 
-| IPA | Neo-CMEPA 2.9 |
+| IPA | Neo-CMEPA 3.0 |
 |---|---|
 | /aɪ/ | `ай` |
 | /aʊ/ | `аў` |
@@ -317,7 +325,7 @@ Typical examples:
 | /aj/ | `ай` |
 | /aw/ | `аў` |
 
-Unmarked closing diphthongs in sloppy IPA are repaired only for high offglides. This avoids incorrectly collapsing ordinary adjacent mid-vowel sequences.
+Unmarked closing diphthongs in sloppy IPA are repaired only for high offglides. An offglide belongs to the preceding vowel through syllabification. For example, /aːɪə/ gives `αй'ă` before line capitalization. Use /a.i/ for two separate vowel nuclei. Plain intervocalic /j w/ remain eligible onsets under default syllabification, as in /ajə/ → `а'yă` and /awə/ → `а'wă`. An explicit boundary fixes the intended side in /aj.ə/ versus /a.jə/.
 
 ---
 
@@ -343,11 +351,11 @@ The apostrophe is used for **syllable structure control**, not stress marking. E
 
 ---
 
-## Optional 2.9 Resyllabification
+## Optional Resyllabification
 
 By default, the converter uses a standard Maximum Onset Principle style analysis when IPA syllable marks are absent.
 
-Neo-CMEPA 2.9 adds an optional setting:
+Neo-CMEPA 3.0 provides an optional setting:
 
 ```python
 RESYLLABIFY_OUTPUT = True
@@ -376,7 +384,7 @@ The cross-word version removes the space only when a phoneme actually moves acro
 
 ## Optional Diphthong-Glide Gemination
 
-Neo-CMEPA 2.9 also adds a separate optional setting:
+Neo-CMEPA 3.0 provides a separate optional setting:
 
 ```python
 GEMINATE_DIPHTHONG_GLIDES = True
@@ -393,15 +401,17 @@ When this happens across a word boundary, the affected words are joined with an 
 |---|---|---|
 | /aj a/ | `Ай а` | `Ай'yа` |
 | /aw a/ | `Аў а` | `Аў'wа` |
+| /aɪə/, /aɪ̯ə/ | `Ай'ă` | `Ай'yă` |
+| /aʊə/, /aʊ̯ə/ | `Аў'ă` | `Аў'wă` |
 | /aj.a/ | `Ай'а` | `Ай'yа` |
 
-This option can be used independently or together with 2.9 resyllabification.
+This option can be used independently or together with 3.0 resyllabification.
 
 ---
 
 ## Optional Universal Gemination
 
-Neo-CMEPA 2.9 adds a third optional setting:
+Neo-CMEPA 3.0 provides a third optional setting:
 
 ```python
 UNIVERSAL_GEMINATION = True
@@ -442,33 +452,19 @@ This option can be used independently or together with resyllabification and dip
 
 ---
 
-# Historical and Conditional Initial Consonant Handling
+# Conditional syllable-initial consonant clusters
 
-Neo-CMEPA 2.9 separates historical apostrophe breaks from cluster-specific orthography.
-
-## Conditional `kn` orthography
-
-- syllable-initial /kn/ cluster -> `κν`
-- ordinary /k/ elsewhere -> `k`
-- ordinary /n/ elsewhere -> `n`
-
-This is a conditional orthography rule for the cluster only. It does not globally remap /k/ to Greek kappa or /n/ to Greek nu.
-
-## Historical apostrophe rule
-
-- initial `gn` -> `g'n`
-
-`gn` still receives an apostrophe even if a naive syllabifier might otherwise keep it together.
+Syllable-initial /kn/ and /gn/ use `κν` and `гн`. Elsewhere /k g n/ use `k g n`. For example, /a.gna/ gives `а'гна` and /ag.na/ gives `аg'nа`. A boundary in the IPA is respected.
 
 ### Examples
 
-| IPA | Neo-CMEPA 2.9 |
+| IPA | Neo-CMEPA 3.0 |
 |---|---|
 | /knixt/ | `Κνіkht` at line start, otherwise `κνіkht` |
-| /gnat/ | `G'nаt` at line start, otherwise `g'nаt` |
+| /gnat/ | `Гнаt` at line start, otherwise `гнаt` |
 | /ka na/ | `Kа nа` at line start, otherwise `kа nа` |
 
-These rules exist to preserve historically intended consonants that modern-English-biased models often suppress, without changing the ordinary mappings of /k/ and /n/.
+These rules exist to preserve historically intended consonants that modern-English-biased models often suppress, without changing the ordinary mappings of /k/, /g/, and /n/.
 
 ---
 
@@ -486,7 +482,7 @@ The converter will:
 - capitalize the first word of every output line
 - respect explicit IPA syllable marks where present
 - infer syllable boundaries when absent
-- optionally resyllabify inferred syllables using 2.9 checked-vowel-biased behavior
+- optionally resyllabify inferred syllables using 3.0 checked-vowel-biased behavior
 - optionally geminate final diphthongal yod/w glides into following vowel-starting syllables
 - optionally apply universal consonant gemination across syllable boundaries and same-line word boundaries
 - convert tied and untied affricates equivalently
@@ -500,7 +496,7 @@ The converter will:
 
 These are explicitly recognized in both tied and untied forms.
 
-| IPA input | Neo-CMEPA 2.9 |
+| IPA input | Neo-CMEPA 3.0 |
 |---|---|
 | `tʃ`, `t͡ʃ`, `t͜ʃ`, `ʧ` | `ч` |
 | `dʒ`, `d͡ʒ`, `d͜ʒ`, `ʤ` | `џ` |
@@ -511,7 +507,7 @@ These are explicitly recognized in both tied and untied forms.
 
 # Approximation Policy
 
-Neo-CMEPA 2.9 is intentionally forgiving.
+Neo-CMEPA 3.0 is intentionally forgiving.
 
 If the IPA contains symbols that are not directly represented in the core Neo-CMEPA inventory, the converter approximates them to the nearest supported value whenever possible.
 
@@ -540,11 +536,11 @@ The voiced and voiceless sh-like series are not collapsed together.
 
 | IPA | Approximation |
 |---|---|
-| /ɑ æ ɐ ʌ/ | short /a/ territory -> `а`; long -> `α` |
+| /ɑ ɐ ʌ/ | short /a/ territory -> `а`; long -> `α` |
 | /ɒ/ | /ɔ/ territory -> `ɔ`; long -> `ò` |
 | /ɜ ɞ/ | schwa territory -> `ă` |
-| /e œ ø/ | /ɛ/ or /eː/ territory depending on length |
-| /y ʏ ɨ/ | /ɪ/ or /iː/ territory depending on length; nonsyllabic forms become yod |
+| /e/ | /ɛ/ or /eː/ territory depending on length |
+| /ɨ/ | /ɪ/ or /iː/ territory depending on length; nonsyllabic forms become yod |
 | /ʉ/ | /ʊ/ or /uː/ territory depending on length; nonsyllabic forms become w-glide |
 | /ɵ ɤ/ | /ɔ/ or /oː/ territory depending on length; short -> `ɔ` |
 | /ɯ/ | /ʊ/ or /uː/ territory depending on length |
@@ -570,7 +566,7 @@ Central and rounded high vowels are no longer all forced into the same front/yod
 | /ɥ/ | approximated as yod + `w` |
 | /ɦ/ | approximated to `h` |
 | /ʔ/ | approximated to `h` |
-| /χ ħ ʜ ɧ ɣ/ | approximated toward `kh` |
+| /χ ħ ʜ ɧ/ | approximated toward `kh` |
 | syllabic consonants | rendered as `ă + consonant` |
 | nonsyllabic front vowels | approximated to yod, then rendered as `й` or `y` by position |
 | nonsyllabic back vowels | approximated to `w`, then rendered as `ў` or `w` by position |
@@ -631,13 +627,13 @@ If a bizarre grapheme performs better, it is preferred.
 /swɛt sɔŋ fal al knixt gnat ʍeːl wɔːrd rɛːd rɔːtə faːdər θaŋk ja aɪ aʊ ʒa/
 ```
 
-## Example Neo-CMEPA 2.9 output
+## Example Neo-CMEPA 3.0 output
 
 ```text
-Сwэt σɔң fаll аll κνіkht g'nаt hwéll wòрd рαιd рò'tă fα'dăр θаңk yа ай аў žа
+Сwэt σɔң fаll аll κνіkht гнаt hwéll wòрd рαιd рò'tă fα'dăр θаңk yа ай аў žа
 ```
 
-This example is regression-tested against the 2.9 converter with all optional
+This example is regression-tested against the 3.0 converter with all optional
 structural repairs disabled.
 
 ---
@@ -671,11 +667,11 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 
 ## Colab notebook
 
-Open the notebook in Colab, paste IPA into the input cell, choose the 2.9 options, and run it.
+Open the notebook in Colab, paste IPA into the input cell, choose the 3.0 options, and run it.
 
 The notebook will:
 
-1. convert the input into Neo-CMEPA 2.9
+1. convert the input into Neo-CMEPA 3.0
 2. capitalize the first word of every output line
 3. print the result
 4. save the result to `neo_cmepa_output.txt`
@@ -690,16 +686,16 @@ UNIVERSAL_GEMINATION = False
 CAPITALIZE_LINES = True
 ```
 
-- Set `RESYLLABIFY_OUTPUT = True` to enable 2.9 checked-vowel-biased resyllabification, including across adjacent words in the same line.
+- Set `RESYLLABIFY_OUTPUT = True` to enable 3.0 checked-vowel-biased resyllabification, including across adjacent words in the same line.
 - Set `GEMINATE_DIPHTHONG_GLIDES = True` to copy final diphthongal yod/w glides before vowel-starting syllables.
 - Set `UNIVERSAL_GEMINATION = True` to copy existing coda consonants forward across syllable boundaries and same-line word boundaries where feasible, with same-syllable Latin coda doubling as a fallback.
-- Leave `CAPITALIZE_LINES = True` for standard 2.9 line capitalization.
+- Leave `CAPITALIZE_LINES = True` for standard 3.0 line capitalization.
 
 ---
 
 # Scope
 
-Neo-CMEPA 2.9 is primarily tuned for:
+Neo-CMEPA 3.0 is primarily tuned for:
 
 - Middle English-oriented pronunciation work
 - lyric preparation for TTS / singing models
@@ -721,7 +717,7 @@ Everything else is secondary.
 
 # Repository layout
 
-- `src/neo_cmepa/` — canonical 2.9 converter and CLI
+- `src/neo_cmepa/` — canonical 3.0 converter and CLI
 - `tests/` — executable behavior contract
 - `neo_cmepa_from_ipa.ipynb` — current standalone Colab workflow at the
   repository root for compatibility with the original public release

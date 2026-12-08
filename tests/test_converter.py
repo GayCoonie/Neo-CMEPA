@@ -13,7 +13,7 @@ class ConverterTests(unittest.TestCase):
 
     def test_readme_example_matches_converter(self):
         source = "/swɛt sɔŋ fal al knixt gnat ʍeːl wɔːrd rɛːd rɔːtə faːdər θaŋk ja aɪ aʊ ʒa/"
-        expected = "Сwэt σɔң fаll аll κνіkht g'nаt hwéll wòрd рαιd рò'tă fα'dăр θаңk yа ай аў žа"
+        expected = "Сwэt σɔң fаll аll κνіkht гнаt hwéll wòрd рαιd рò'tă fα'dăр θаңk yа ай аў žа"
         self.assertEqual(self.convert(source), expected)
 
     def test_contextual_consonants(self):
@@ -25,9 +25,63 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(self.convert("/ja nja aj aɪ ɔɪ ajm/"), "Yа nyа ай ай ɔй айm")
         self.assertEqual(self.convert("/wa aw aʊ awt ʍa/"), "Wа аў аў аўt hwа")
 
-    def test_version_29_cluster_and_undertie_rules(self):
-        self.assertEqual(self.convert("/knɪxt gnat/"), "Κνіkht g'nаt")
+    def test_initial_clusters_and_undertie(self):
+        self.assertEqual(self.convert("/knɪxt gnat/"), "Κνіkht гнаt")
         self.assertEqual(self.convert("/a‿ta/"), "А'tа")
+
+    def test_core_vowel_bins(self):
+        for ipa, short, long in [
+            ('ø', 'ö', 'ő'), ('œ', 'ö', 'ő'), ('y', 'ü', 'ű'), ('ʏ', 'ü', 'ű'),
+            ('æ', 'a', 'αι'), ('a', 'а', 'α'), ('ɛ', 'э', 'αι'),
+            ('e', 'э', 'é'), ('i', 'і', 'í'), ('o', 'ɔ', 'ó'), ('u', 'у', 'ú'),
+        ]:
+            with self.subTest(ipa=ipa):
+                self.assertEqual(self.convert(f'/{ipa} {ipa}ː/', capitalize_lines=False),
+                                 f'{short} {long}')
+        self.assertEqual([ord(ch) for ch in self.convert('/æ a/', capitalize_lines=False)[::2]],
+                         [0x0061, 0x0430])
+
+    def test_fricatives(self):
+        for universal in (True, False):
+            output, notes = self.converter.convert_text('/aɣ ta aç ta ax/',
+                universal_gemination=universal, capitalize_lines=False)
+            self.assertEqual(output, 'аγ tа аχ tа аkh')
+            self.assertEqual(notes, [])
+
+    def test_gn_position_and_prefixes(self):
+        self.assertEqual(self.convert('/ɡna a.gna agna ag.na agn ga na/'),
+                         "Гна а'гна аg'nа аg'nа аgn gа nа")
+        syll = [{'token': 'g', 'vowel': False, 'prefix': '1'},
+                {'token': 'n', 'vowel': False, 'prefix': '2'}]
+        self.assertEqual(self.converter.render_syllable(syll), '1г2н')
+
+    def test_closing_offglides_stay_with_the_nucleus(self):
+        for ipa, nucleus, glide, onset in [
+            ('aɪə', 'а', 'й', 'y'), ('aɪ̯ə', 'а', 'й', 'y'),
+            ('aʊə', 'а', 'ў', 'w'), ('aʊ̯ə', 'а', 'ў', 'w'),
+            ('aːɪə', 'α', 'й', 'y'), ('œːʉə', 'ő', 'ў', 'w'),
+            ('æʏə', 'a', 'й', 'y'), ('aø̯ə', 'а', 'й', 'y'),
+            ('aȋə', 'а', 'й', 'y'),
+        ]:
+            for resyllabify in (False, True):
+                for copy in (False, True):
+                    for universal in (False, True):
+                        with self.subTest(ipa=ipa, resyllabify=resyllabify,
+                                          copy=copy, universal=universal):
+                            self.assertEqual(self.convert(
+                                ipa, capitalize_lines=False, resyllabify_output=resyllabify,
+                                geminate_diphthong_glides=copy, universal_gemination=universal,
+                            ), nucleus + glide + "'" + (onset if copy else '') + 'ă')
+
+    def test_offglides_and_explicit_boundaries(self):
+        self.assertEqual(self.convert('/a.i a.jə a.wə a.i̯ə a.u̯ə ajə awə/'),
+                         "А'і а'yă а'wă а'yă а'wă а'yă а'wă")
+        self.assertEqual(self.convert('/pa.aɪə aʊə.ta aɪtə aɪstra/'),
+                         "Pа'ай'ă аў'ă'tа ай'tă ай'сtра")
+        self.assertEqual(self.convert('/aɪə-aʊə/', geminate_diphthong_glides=True),
+                         "Ай'yă-аў'wă")
+        self.assertEqual(self.convert('/aɪ ə, aʊ. ə/', geminate_diphthong_glides=True),
+                         "Ай'yă, аў. ă")
 
     def test_optional_repairs_are_off_by_default(self):
         self.assertEqual(self.convert("/a pa/"), "А pа")

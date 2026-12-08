@@ -1,6 +1,6 @@
 # Roadmap and open research questions
 
-## Stabilize the 2.9 baseline
+## Validate 3.0 in sung output
 
 - Expand regression coverage with validated song-level IPA/CMEPA pairs.
 - Record empirical Suno results separately from purely phonological tests.
@@ -23,16 +23,11 @@ IPA coverage.
 
 ## Unresolved mappings
 
-- A reliable distinct `/æ/` steering grapheme remains unresolved for broader
-  modern/cross-language use. The 2.9 Middle English profile currently bins it
-  with short open `/a/`.
-- `gn` remains `g'n` pending the same kind of empirical testing that led to
-  conditional `κν` for `kn`.
+- Audition Latin a for /æ/, the rounded vowel pairs, Greek γ/χ and initial гн in matched lyric contexts.
 - The same-syllable universal-gemination allowlist needs corpus-backed tests,
   especially around mixed-script codas and `/ŋg/`.
 
 ## Distribution
 
-- Choose an explicit open-source license before a tagged public release.
 - Add CI after the baseline test corpus is accepted.
 - Tag the reconstructed baseline only after repository review.

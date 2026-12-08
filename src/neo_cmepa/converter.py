@@ -1,4 +1,4 @@
-"""Neo-CMEPA 2.9 converter from standard IPA.
+"""Neo-CMEPA 3.0 converter from standard IPA.
 
 A deliberately nonstandard IPA-to-control-orthography converter tuned for
 stable sung output in generative singing systems.
@@ -9,7 +9,7 @@ import unicodedata
 
 
 class NeoCMEPAConverter:
-    VERSION = '2.9'
+    VERSION = '3.0'
     IPA_DELIMS = {'/', '[', ']', '⟨', '⟩', '‿'}
     STRESS_MARKS = {'ˈ', 'ˌ', '‖', '¦', 'ʼ'}
     SYL_MARKS = {'.', '·', '|'}
@@ -63,7 +63,7 @@ class NeoCMEPAConverter:
         ('s', 'p', 'l'), ('s', 'k', 'w'), ('s', 't', 'w')
     }
 
-    HISTORICAL_INITIAL_BREAKS = {('g', 'n')}
+    HISTORICAL_INITIAL_BREAKS = set()
 
     # Optional 2.9 universal gemination is coda-driven.
     # It looks only at a consonant that is already in the coda of the left
@@ -95,7 +95,7 @@ class NeoCMEPAConverter:
         'θ': 'θ', 'ð': 'δ', 'ʃ': 'ш', 'ʒ': 'ž',
         't͡ʃ': 'ч', 'tʃ': 'ч', 'ʧ': 'ч',
         'd͡ʒ': 'џ', 'dʒ': 'џ', 'ʤ': 'џ',
-        'x': 'kh', 'ç': 'kh'
+        'x': 'kh', 'ç': 'χ', 'ɣ': 'γ'
     }
 
     APPROX_CONSONANTS = {
@@ -106,7 +106,6 @@ class NeoCMEPAConverter:
         'ɖ': ('d', "Approximated retroflex stop 'ɖ' to 'd'."),
         'ɟ': ('g', "Approximated palatal stop 'ɟ' to 'g'."),
         'ɡ': ('g', "Normalized IPA 'ɡ' to 'g'."),
-        'ɣ': ('kh', "Approximated voiced velar fricative 'ɣ' to 'kh'."),
         'χ': ('kh', "Approximated uvular fricative 'χ' to 'kh'."),
         'ħ': ('kh', "Approximated pharyngeal fricative 'ħ' to 'kh'."),
         'ʜ': ('kh', "Approximated voiceless epiglottal/fricative-like 'ʜ' to 'kh'."),
@@ -166,8 +165,9 @@ class NeoCMEPAConverter:
         """Convert IPA text into Neo-CMEPA.
 
         Args:
-            text: IPA text. Line breaks, stanza breaks, and spacing are preserved
-                unless an optional cross-word repair joins two adjacent words.
+            text: IPA text. Marked and inferred closing offglides stay with
+                the preceding vowel during syllabification. Line breaks, stanza breaks,
+                and spacing are preserved unless a cross-word repair joins words.
             resyllabify_output: When True, use the 2.9 checked-vowel-biased
                 syllabifier instead of plain Maximum Onset Principle. Short
                 non-schwa open-syllable repair may also pull an initial consonant
@@ -253,7 +253,13 @@ class NeoCMEPAConverter:
                 universal_gemination=universal_gemination,
             )
             if word_entry is None:
-                entries.append({'kind': 'raw', 'text': self.convert_chunk(part)})
+                rendered = self.convert_chunk(
+                    part,
+                    resyllabify_output=resyllabify_output,
+                    geminate_diphthong_glides=geminate_diphthong_glides,
+                    universal_gemination=universal_gemination,
+                )
+                entries.append({'kind': 'raw', 'text': rendered})
             else:
                 entries.append(word_entry)
 
@@ -507,7 +513,7 @@ class NeoCMEPAConverter:
         unit['universal_same_geminated'] = True
         return True
 
-    def convert_chunk(self, chunk):
+    def convert_chunk(self, chunk, **options):
         if chunk == '':
             return chunk
 
@@ -518,7 +524,7 @@ class NeoCMEPAConverter:
                 if p in {'—', '–', '-'}:
                     rebuilt.append(p)
                 else:
-                    rebuilt.append(self.convert_chunk(p))
+                    rebuilt.append(self.convert_chunk(p, **options))
             return ''.join(rebuilt)
 
         leading = ''
@@ -545,7 +551,7 @@ class NeoCMEPAConverter:
         if not core:
             return leading + trailing
 
-        return leading + self.convert_word(core) + trailing
+        return leading + self.convert_word(core, **options) + trailing
 
     def convert_word(self, word, *, resyllabify_output=False, geminate_diphthong_glides=False, universal_gemination=False):
         syllables = self.prepare_syllables(
@@ -633,7 +639,11 @@ class NeoCMEPAConverter:
             return ['ə', 'r']
 
         syllabic = '̩' in tok
-        nonsyllabic = '̯' in tok
+        # The above-form nonsyllabic mark can compose with i/u under NFC.
+        decomposed = unicodedata.normalize('NFD', tok)
+        if '̑' in decomposed:
+            tok = decomposed
+        nonsyllabic = '̯' in tok or '̑' in tok
         palatal = 'ʲ' in tok
         labial = 'ʷ' in tok
         aspirated = 'ʰ' in tok
@@ -644,7 +654,7 @@ class NeoCMEPAConverter:
         if pharyngealized:
             self.note('Secondary articulation marks such as velarization/pharyngealization were ignored or approximated.')
 
-        if any(unicodedata.combining(c) for c in tok if c not in {'̩', '̯'}):
+        if any(unicodedata.combining(c) for c in tok if c not in {'̩', '̯', '̑'}):
             self.note('Combining IPA diacritics were stripped or approximated.')
 
         stripped = ''.join(c for c in tok if not unicodedata.combining(c) and c not in self.MODIFIER_LETTERS)
@@ -667,10 +677,10 @@ class NeoCMEPAConverter:
         if nonsyllabic:
             if stripped in self.FRONT_VOWELS:
                 self.note('A nonsyllabic front vowel was approximated to yod.')
-                return ['j']
+                return ['j̯']
             if stripped in self.BACKISH_VOWELS:
                 self.note('A nonsyllabic back vowel was approximated to glide w.')
-                return ['w']
+                return ['w̯']
 
         if syllabic:
             self.note('Syllabic consonants were rendered as schwa + consonant.')
@@ -718,6 +728,11 @@ class NeoCMEPAConverter:
             if tok == '|':
                 units.append({'token': '|', 'vowel': False, 'long': False})
                 continue
+            if tok in {'j̯', 'w̯'}:
+                # A nonsyllabic vowel before a nucleus can also be an onglide.
+                attached = bool(units and units[-1]['vowel'])
+                units.append({'token': tok[0], 'vowel': False, 'long': False, 'offglide': attached})
+                continue
             units.append({'token': tok, 'vowel': tok in self.VOWELS, 'long': False})
         return self.repair_sloppy_closing_diphthongs(units)
 
@@ -738,7 +753,7 @@ class NeoCMEPAConverter:
                 offglide = units[i + 1]['token']
                 glide = self.closing_glide_for_vowel(offglide)
                 repaired.append(unit)
-                repaired.append({'token': glide, 'vowel': False, 'long': False})
+                repaired.append({'token': glide, 'vowel': False, 'long': False, 'offglide': True})
                 self.note(f"Interpreted unmarked closing diphthong {unit['token'] + offglide!r} as vowel + glide {glide!r}.")
                 i += 2
                 continue
@@ -765,18 +780,19 @@ class NeoCMEPAConverter:
         return vowel
 
     def syllabify(self, units, *, resyllabify_output=False):
+        """Honor explicit boundaries and attach falling offglides before assigning onsets."""
         if any(u['token'] == '|' for u in units):
             sylls = []
             cur = []
             for u in units:
                 if u['token'] == '|':
                     if cur:
-                        sylls.append(cur)
+                        sylls.extend(self.syllabify(cur, resyllabify_output=resyllabify_output))
                         cur = []
                 else:
                     cur.append(u)
             if cur:
-                sylls.append(cur)
+                sylls.extend(self.syllabify(cur, resyllabify_output=resyllabify_output))
             return sylls if sylls else [[]]
 
         nuclei = []
@@ -785,6 +801,8 @@ class NeoCMEPAConverter:
             if units[i]['vowel']:
                 j = i + 1
                 while j < len(units) and units[j]['vowel']:
+                    j += 1
+                while j < len(units) and units[j].get('offglide'):
                     j += 1
                 nuclei.append((i, j))
                 i = j
@@ -913,12 +931,10 @@ class NeoCMEPAConverter:
             tok = unit['token']
             prefix = unit.get('prefix', '')
 
-            if self.is_conditional_kn_cluster(syll, i):
-                # 2.9 conditional orthography rule: only syllable-initial /kn/
-                # is respelled as Greek κν. Ordinary /k/ and /n/ elsewhere keep
-                # their normal mappings.
-                rendered.append(prefix + 'κ')
-                rendered.append(syll[i + 1].get('prefix', '') + 'ν')
+            if self.is_conditional_kn_cluster(syll, i) or self.is_initial_n_cluster(syll, i, 'g'):
+                first, second = 'κν' if tok == 'k' else 'гн'
+                rendered.append(prefix + first)
+                rendered.append(syll[1].get('prefix', '') + second)
                 i += 2
                 continue
 
@@ -947,13 +963,13 @@ class NeoCMEPAConverter:
         return ''.join(rendered)
 
     def is_conditional_kn_cluster(self, syll, idx):
+        return self.is_initial_n_cluster(syll, idx, 'k')
+
+    def is_initial_n_cluster(self, syll, idx, first):
         return (
-            idx == 0
-            and idx + 1 < len(syll)
-            and syll[idx]['token'] == 'k'
-            and syll[idx + 1]['token'] == 'n'
-            and not syll[idx].get('vowel')
-            and not syll[idx + 1].get('vowel')
+            idx == 0 and len(syll) >= 2
+            and syll[0]['token'] == first and syll[1]['token'] == 'n'
+            and not syll[0].get('vowel') and not syll[1].get('vowel')
         )
 
     def map_s_context(self, syll, idx):
@@ -1030,7 +1046,10 @@ class NeoCMEPAConverter:
     def map_vowel(self, base, long=False):
         """Map IPA vowels into the deliberately small Neo-CMEPA vowel bins.
 
-        2.5–2.9 audit notes:
+        Front rounded vowels use ö/ő and ü/ű. Short ash uses Latin a,
+        while short /a/ uses Cyrillic а. Long ash shares αι with /ɛː/.
+
+        Earlier audit notes:
         - /ɒ/ is ɔ-like, not a-like.
         - /ʉ/ is treated as u/w-side rather than i/y-side.
         - central mid vowels reduce to schwa unless explicitly r-colored.
@@ -1045,7 +1064,14 @@ class NeoCMEPAConverter:
             self.note(f"Approximated central vowel {base!r} to schwa 'ă'.")
             return 'ă'
 
-        if base in {'a', 'ɑ', 'ɐ', 'æ', 'ʌ'}:
+        if base in {'ø', 'œ'}:
+            return 'ő' if long else 'ö'
+        if base in {'y', 'ʏ'}:
+            return 'ű' if long else 'ü'
+        if base == 'æ':
+            return 'αι' if long else 'a'
+
+        if base in {'a', 'ɑ', 'ɐ', 'ʌ'}:
             if long:
                 if base != 'a':
                     self.note(f"Approximated long vowel {base!r} to Neo-CMEPA long open /aː/.")
@@ -1054,20 +1080,14 @@ class NeoCMEPAConverter:
                 self.note(f"Approximated vowel {base!r} to Neo-CMEPA short /a/.")
             return 'а'
 
-        if base in {'e', 'ɛ', 'œ', 'ø'}:
+        if base in {'e', 'ɛ'}:
             if long:
-                if base in {'e', 'ø'}:
-                    if base != 'e':
-                        self.note(f"Approximated long vowel {base!r} to Neo-CMEPA long close /eː/.")
-                    return 'é'
-                if base != 'ɛ':
-                    self.note(f"Approximated long vowel {base!r} to Neo-CMEPA long open /ɛː/.")
-                return 'αι'
+                return 'é' if base == 'e' else 'αι'
             if base != 'ɛ':
                 self.note(f"Approximated vowel {base!r} to Neo-CMEPA short /ɛ/.")
             return 'э'
 
-        if base in {'i', 'ɪ', 'y', 'ʏ', 'ɨ'}:
+        if base in {'i', 'ɪ', 'ɨ'}:
             if long:
                 if base != 'i':
                     self.note(f"Approximated long vowel {base!r} to Neo-CMEPA long close /iː/.")

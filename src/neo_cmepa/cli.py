@@ -12,7 +12,7 @@ from .converter import NeoCMEPAConverter
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="neo-cmepa",
-        description="Convert IPA text to Neo-CMEPA 2.9 control orthography.",
+        description=f"Convert IPA text to Neo-CMEPA {NeoCMEPAConverter.VERSION} control orthography.",
     )
     parser.add_argument(
         "input",
