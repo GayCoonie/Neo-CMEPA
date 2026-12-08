@@ -9,7 +9,7 @@ import unicodedata
 
 
 class NeoCMEPAConverter:
-    VERSION = '3.0.2'
+    VERSION = '3.0.3'
     IPA_DELIMS = {'/', '[', ']', '⟨', '⟩', '‿'}
     STRESS_MARKS = {'ˈ', 'ˌ', '‖', '¦', 'ʼ'}
     SYL_MARKS = {'.', '·', '|'}
@@ -63,6 +63,10 @@ class NeoCMEPAConverter:
         ('s', 'p', 'l'), ('s', 'k', 'w'), ('s', 't', 'w')
     }
 
+    # Belts mark voiceless lateral fricatives at several places of articulation.
+    BELTED_LATERALS = {'ɬ', 'ꞎ', '𝼆', '𝼄', '𝼓'}
+    LATERAL_BASES = BELTED_LATERALS | {'l', 'ɫ', 'ɭ', 'ʎ', 'ʟ', 'ɺ', 'ɮ'}
+
     HISTORICAL_INITIAL_BREAKS = set()
 
     # Optional 2.9 universal gemination is coda-driven.
@@ -85,7 +89,7 @@ class NeoCMEPAConverter:
     SAME_SYLLABLE_LATIN_GEMINATION_PREFIX = {
         'p': 'p', 'b': 'b', 't': 't', 'd': 'd', 'k': 'c', 'g': 'g',
         'm': 'm', 'n': 'n', 'ɲ': 'n', 'ɳ': 'n',
-        's': 'ß', 'ɬ': 'ß', 'z': 'z', 'ʒ': 'ž'
+        's': 'ß', 'z': 'z', 'ʒ': 'ž'
     }
 
     EXACT_CONSONANTS = {
@@ -95,7 +99,7 @@ class NeoCMEPAConverter:
         'θ': 'θ', 'ð': 'δ', 'ʃ': 'ш', 'ʒ': 'ž',
         't͡ʃ': 'ч', 'tʃ': 'ч', 'ʧ': 'ч',
         'd͡ʒ': 'џ', 'dʒ': 'џ', 'ʤ': 'џ',
-        'x': 'kh', 'ç': 'χ', 'ɣ': 'γ'
+        'x': 'kh', 'ç': 'χ', 'ɣ': 'γ', 'ɬ': 'лх'
     }
 
     APPROX_CONSONANTS = {
@@ -131,7 +135,6 @@ class NeoCMEPAConverter:
         'ɽ': ('р', "Approximated retroflex flap 'ɽ' to Cyrillic 'р'."),
         'ʀ': ('р', "Approximated uvular trill 'ʀ' to Cyrillic 'р'."),
         'ʁ': ('р', "Approximated uvular fricative 'ʁ' to Cyrillic 'р'."),
-        'ɬ': ('с', "Approximated voiceless lateral fricative 'ɬ' to /s/ territory."),
         'ɮ': ('z', "Approximated voiced lateral fricative 'ɮ' to 'z'."),
         'ɫ': ('l', "Mapped dark l 'ɫ' through the Middle-English coda heuristic: onset 'l', coda 'll'."),
         'ʎ': ('l', "Approximated palatal lateral 'ʎ' to contextual Neo-CMEPA /l/."),
@@ -503,8 +506,6 @@ class NeoCMEPAConverter:
             return 'g'
         if token in {'ɸ'}:
             return 'f'
-        if token in {'ɬ'}:
-            return 's'
         if token in {'ɲ', 'ɳ'}:
             return 'n'
         if token in {'ɫ', 'ʎ', 'ʟ', 'ɭ'}:
@@ -638,6 +639,17 @@ class NeoCMEPAConverter:
         if tok in {'ɚ', 'ɝ'}:
             self.note("R-colored schwa was rendered as 'ə' + 'r'.")
             return ['ə', 'r']
+
+        # Read the voicing mark before generic diacritic stripping. Keep the
+        # other marks for normal processing (e.g. syllabic or labialized l̥).
+        base, marks = tok[0], tok[1:]
+        if base in self.LATERAL_BASES and ('̥' in marks or '̊' in marks):
+            tok = 'ɬ' + marks.replace('̥', '').replace('̊', '')
+        elif base in self.BELTED_LATERALS:
+            if '̬' in marks:
+                tok = 'ɮ' + marks.replace('̬', '')
+            else:
+                tok = 'ɬ' + marks
 
         syllabic = '̩' in tok
         # The above-form nonsyllabic mark can compose with i/u under NFC.
@@ -942,9 +954,6 @@ class NeoCMEPAConverter:
 
             if tok == 's':
                 text = self.map_s_context(syll, i)
-            elif tok == 'ɬ':
-                self.note("Approximated voiceless lateral fricative 'ɬ' to contextual /s/ territory.")
-                text = self.map_s_context(syll, i)
             elif tok == 'f':
                 text = 'ff' if intervocalic_onset else self.map_f_context(syll, i)
             elif tok == 'ɸ':
@@ -1049,7 +1058,7 @@ class NeoCMEPAConverter:
         """Map IPA vowels into the deliberately small Neo-CMEPA vowel bins.
 
         Front rounded vowels use ö/ő and ü/ű. Short ash uses Latin a,
-        while short /a/ uses Cyrillic а. Long ash shares αι with /ɛː/.
+        while short /a/ uses Cyrillic а. Long /aː/ uses Latin á. Long ash shares αι with /ɛː/.
 
         Earlier audit notes:
         - /ɒ/ is ɔ-like, not a-like.
@@ -1077,7 +1086,7 @@ class NeoCMEPAConverter:
             if long:
                 if base != 'a':
                     self.note(f"Approximated long vowel {base!r} to Neo-CMEPA long open /aː/.")
-                return 'α'
+                return 'á'
             if base != 'a':
                 self.note(f"Approximated vowel {base!r} to Neo-CMEPA short /a/.")
             return 'а'

@@ -1,4 +1,4 @@
-# Neo-CMEPA 3.0.2
+# Neo-CMEPA 3.0.3
 
 **Licensing:** Owner-controlled code is **Expat (MIT) OR Apache-2.0** (`MIT OR Apache-2.0`): choose [Expat](LICENSE) or [Apache-2.0](LICENSE-APACHE). Original non-code is [CC BY 4.0](LICENSE-CC-BY-4.0). [Scope and prior grants](LICENSING.md) and [third-party exceptions](THIRD_PARTY_NOTICES.md) apply; these files do not relicense dependencies.
 
@@ -47,6 +47,8 @@ Neo-CMEPA 3.0 builds on the 2.9 IPA converter. The tables below give lowercase m
 
 - Short /ø œ/ and /y ʏ/ use `ö` and `ü`. Their long counterparts use `ő` and `ű`.
 - Short /æ/ uses Latin `a` (U+0061). Short /a/ uses Cyrillic `а` (U+0430). Long /æː/ shares `αι` with /ɛː/.
+- Long /aː/ uses Latin `á` (U+00E1). In sung trials the former Greek alpha spelling tended to clip the vowel.
+- Voiceless laterals share `лх`, including /ɬ/, ring-marked /l̥ ɫ̥ ɭ̊ ʎ̥ ʟ̥/, and belted variants such as /ꞎ/.
 - /ɣ/ uses Greek gamma `γ`, /ç/ uses Greek chi `χ`, and /x/ keeps `kh`.
 - Syllable-initial /gn/ uses Cyrillic `гн`, alongside Greek `κν` for /kn/.
 - A marked or inferred falling offglide stays with its nucleus when another vowel follows. Optional glide copying still supplies an onset to the following syllable.
@@ -148,6 +150,7 @@ Retained from the 2.5 audit:
 | /ɣ/ | `γ` | voiced velar |
 | /ç/ | `χ` | voiceless palatal |
 | /ʍ/ | `hw` | explicit voiceless consonantal `w` |
+| /ɬ/, /l̥/ (also /l̊/) | `лх` | voiceless lateral in onset or coda, Cyrillic el + kha |
 | /ɫ/ onset | `l` | explicit dark l is suppressed in onset |
 | /ɫ/ coda | `ll` | explicit dark l, also inferred from plain coda /l/ |
 
@@ -294,7 +297,7 @@ Nonsyllabic back vowels are first normalized to /w/, then rendered according to 
 
 | IPA | Neo-CMEPA 3.0 |
 |---|---|
-| /aː/ | `α` |
+| /aː/ | `á` |
 | /ɛː æː/ | `αι` |
 | /ɔː/ | `ò` |
 
@@ -325,7 +328,7 @@ Typical examples:
 | /aj/ | `ай` |
 | /aw/ | `аў` |
 
-Unmarked closing diphthongs in sloppy IPA are repaired only for high offglides. An offglide belongs to the preceding vowel through syllabification. For example, /aːɪə/ gives `αй'ă` before line capitalization. Use /a.i/ for two separate vowel nuclei. Plain intervocalic /j w/ remain eligible onsets under default syllabification, as in /ajə/ → `а'yă` and /awə/ → `а'wă`. An explicit boundary fixes the intended side in /aj.ə/ versus /a.jə/.
+Unmarked closing diphthongs in sloppy IPA are repaired only for high offglides. An offglide belongs to the preceding vowel through syllabification. For example, /aːɪə/ gives `áй'ă` before line capitalization. Use /a.i/ for two separate vowel nuclei. Plain intervocalic /j w/ remain eligible onsets under default syllabification, as in /ajə/ → `а'yă` and /awə/ → `а'wă`. An explicit boundary fixes the intended side in /aj.ə/ versus /a.jə/.
 
 ---
 
@@ -365,7 +368,7 @@ This applies whether the IPA already marks syllables or not.
 
 | IPA | Output |
 |---|---|
-| /faː.dər/ | `Fα'dăр` at line start, otherwise `fα'dăр` |
+| /faː.dər/ | `Fá'dăр` at line start, otherwise `fá'dăр` |
 | /rɔː.tə/ | `Рò'tă` at line start, otherwise `рò'tă` |
 | /dʒeː.nə.ra.li/ | `Џé'nă'рa'li` at line start, otherwise `џé'nă'рa'li` |
 
@@ -397,7 +400,7 @@ When a consonant moves across a word boundary, the two words are rendered as a s
 |---|---|---|
 | /ata/ | `А'tа` | `Аt'а` |
 | /a pa/ | `А pа` | `Аp'а` |
-| /faːdər/ | `Fα'dăр` | `Fαd'ăр` |
+| /faːdər/ | `Fá'dăр` | `Fád'ăр` |
 | /meː toː ðə/ | `Mé tó δă` | `Mé tó δă` |
 
 The cross-word version removes the space only when a phoneme actually moves across the boundary. Long-vowel repair does not remove spaces across word boundaries.
@@ -560,7 +563,7 @@ The voiced and voiceless sh-like series are not collapsed together.
 
 | IPA | Approximation |
 |---|---|
-| /ɑ ɐ ʌ/ | short /a/ territory -> `а`; long -> `α` |
+| /ɑ ɐ ʌ/ | short /a/ territory -> `а`; long -> `á` |
 | /ɒ/ | /ɔ/ territory -> `ɔ`; long -> `ò` |
 | /ɜ ɞ/ | schwa territory -> `ă` |
 | /e/ | /ɛ/ or /eː/ territory depending on length |
@@ -579,7 +582,6 @@ Central and rounded high vowels are no longer all forced into the same front/yod
 | /c q ɢ ɟ/ | approximated to `k` or `g` territory |
 | /ʈ ɖ/ | approximated to `t` / `d` |
 | /ɲ ɳ/ | approximated to `n` |
-| /ɬ/ | approximated to contextual /s/ territory |
 | /ɮ/ | approximated to `z` |
 | /ɫ/ | contextually mapped as dark-l territory: onset `l`, coda `ll` |
 | /ʎ ʟ ɭ/ | approximated to contextual /l/ territory |
@@ -654,7 +656,7 @@ If a bizarre grapheme performs better, it is preferred.
 ## Example Neo-CMEPA 3.0 output
 
 ```text
-Сwэt σɔң fаll аll κνіkht гнаt hwéll wòрd рαιd рò'tă fα'dăр θаңk yа ай аў žа
+Сwэt σɔң fаll аll κνіkht гнаt hwéll wòрd рαιd рò'tă fá'dăр θаңk yа ай аў žа
 ```
 
 This example is regression-tested against the 3.0 converter with all optional

@@ -13,7 +13,7 @@ class ConverterTests(unittest.TestCase):
 
     def test_readme_example_matches_converter(self):
         source = "/swɛt sɔŋ fal al knixt gnat ʍeːl wɔːrd rɛːd rɔːtə faːdər θaŋk ja aɪ aʊ ʒa/"
-        expected = "Сwэt σɔң fаll аll κνіkht гнаt hwéll wòрd рαιd рò'tă fα'dăр θаңk yа ай аў žа"
+        expected = "Сwэt σɔң fаll аll κνіkht гнаt hwéll wòрd рαιd рò'tă fá'dăр θаңk yа ай аў žа"
         self.assertEqual(self.convert(source), expected)
 
     def test_contextual_consonants(self):
@@ -32,7 +32,7 @@ class ConverterTests(unittest.TestCase):
     def test_core_vowel_bins(self):
         for ipa, short, long in [
             ('ø', 'ö', 'ő'), ('œ', 'ö', 'ő'), ('y', 'ü', 'ű'), ('ʏ', 'ü', 'ű'),
-            ('æ', 'a', 'αι'), ('a', 'а', 'α'), ('ɛ', 'э', 'αι'),
+            ('æ', 'a', 'αι'), ('a', 'а', 'á'), ('ɛ', 'э', 'αι'),
             ('e', 'э', 'é'), ('i', 'і', 'í'), ('o', 'ɔ', 'ó'), ('u', 'у', 'ú'),
         ]:
             with self.subTest(ipa=ipa):
@@ -40,6 +40,22 @@ class ConverterTests(unittest.TestCase):
                                  f'{short} {long}')
         self.assertEqual([ord(ch) for ch in self.convert('/æ a/', capitalize_lines=False)[::2]],
                          [0x0061, 0x0430])
+
+    def test_long_a_uses_acute_across_the_open_a_bin(self):
+        self.assertEqual(self.convert("/aː ɑː ɐː ʌː æː ɛː a æ/"), "Á á á á αι αι а a")
+        self.assertEqual(self.convert("/aːɪə/", geminate_diphthong_glides=True), "Áй'yă")
+
+    def test_voiceless_laterals_are_one_unit(self):
+        for lateral in ('ɬ', 'l̥', 'l̊', 'ɫ̥', 'ɭ̊', 'ʎ̥', 'ʟ̥', 'ɺ̥', 'ɮ̥', 'ꞎ', '𝼆', '𝼄', '𝼓'):
+            with self.subTest(lateral=lateral):
+                output, notes = self.converter.convert_text(
+                    f"/{lateral}aː aː{lateral} a{lateral}a/")
+                self.assertEqual(output, "Лхá áлх а'лха")
+                self.assertEqual(notes, [])
+                self.assertEqual(self.convert(f"/a{lateral}a/", no_syllabification=True), "Алха")
+                self.assertEqual(self.convert(f"/a{lateral}.a a{lateral}.pa/", universal_gemination=True),
+                                 "Алх'лха алх'pа")
+        self.assertEqual(self.convert("/l ɫ aɫ ɮ ɬ̬ l̥ʷa l̥̩/"), "L l аll z z лхwа ăлх")
 
     def test_fricatives(self):
         for universal in (True, False):
@@ -59,7 +75,7 @@ class ConverterTests(unittest.TestCase):
         for ipa, nucleus, glide, onset in [
             ('aɪə', 'а', 'й', 'y'), ('aɪ̯ə', 'а', 'й', 'y'),
             ('aʊə', 'а', 'ў', 'w'), ('aʊ̯ə', 'а', 'ў', 'w'),
-            ('aːɪə', 'α', 'й', 'y'), ('œːʉə', 'ő', 'ў', 'w'),
+            ('aːɪə', 'á', 'й', 'y'), ('œːʉə', 'ő', 'ў', 'w'),
             ('æʏə', 'a', 'й', 'y'), ('aø̯ə', 'а', 'й', 'y'),
             ('aȋə', 'а', 'й', 'y'),
         ]:
@@ -122,7 +138,7 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(self.convert(
             "/diuf di.uf djuf di̯uf diwf diu̯f aːiu ə.aei u̯ɔd aȋə/",
             strict_diphthongs=True, capitalize_lines=False,
-        ), "dі'уff dі'уff dyуff dyуff dіўff dіўff α'і'у ă'а'э'і wɔd ай'ă")
+        ), "dі'уff dі'уff dyуff dyуff dіўff dіўff á'і'у ă'а'э'і wɔd ай'ă")
         self.assertEqual(self.convert("/diuf/"), "Dіўff")
         self.assertEqual(self.convert("/aɪ̯ə-eje/", strict_diphthongs=True,
                                      geminate_diphthong_glides=True), "Ай'yă-эй'yэ")

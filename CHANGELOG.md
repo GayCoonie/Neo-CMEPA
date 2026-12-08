@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.3
+
+- Change the long open /aː/ bin from Greek α to Latin á.
+- Use Cyrillic лх for /ɬ/ and voiceless laterals, including ring-marked /l̥/ and /l̊/. Remove the former /s/ approximation and its ß gemination fallback.
+
 ## 3.0.2
 
 - Pass fully square-bracketed lyric lines through verbatim unless a strict majority of nonblank lines is bracketed, in which case the whole input uses ordinary IPA conversion.
