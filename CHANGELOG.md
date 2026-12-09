@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.5
+
+- Distinguish short /æ a ä ɑ/ as ә, Latin a, Cyrillic а, and Armenian ա. Quantize /ɐ/ to central Cyrillic а. Normalize open-vowel position marks before dropping other phonetic detail.
+- Separate short /ʊ/ (ұ) from cardinal /u/ (у). Continue using the existing explicitly long vowel spellings.
+- Recognize /ɘ/ and /ɶ/ as vowel nuclei with schwa and front-rounded fallbacks.
+
 ## 3.0.4
 
 - Spell syllabic /ɤ/ with ơ and /ɯ/ with ư. Both use the same letter for long and short input.

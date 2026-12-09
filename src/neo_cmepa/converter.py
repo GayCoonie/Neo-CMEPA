@@ -9,7 +9,7 @@ import unicodedata
 
 
 class NeoCMEPAConverter:
-    VERSION = '3.0.4'
+    VERSION = '3.0.5'
     IPA_DELIMS = {'/', '[', ']', '⟨', '⟩', '‿'}
     STRESS_MARKS = {'ˈ', 'ˌ', '‖', '¦', 'ʼ'}
     SYL_MARKS = {'.', '·', '|'}
@@ -27,8 +27,8 @@ class NeoCMEPAConverter:
     ]
 
     VOWELS = {
-        'a', 'ɑ', 'ɐ', 'æ', 'ɒ',
-        'e', 'ɛ', 'œ', 'ɜ', 'ɞ', 'ʌ', 'ø',
+        'a', 'ä', 'ɑ', 'ɐ', 'æ', 'ɒ', 'ɶ',
+        'e', 'ɛ', 'œ', 'ɘ', 'ɜ', 'ɞ', 'ʌ', 'ø',
         'i', 'ɪ', 'y', 'ʏ', 'ɨ', 'ʉ',
         'o', 'ɔ', 'ɵ', 'ɤ',
         'u', 'ʊ', 'ɯ',
@@ -38,7 +38,7 @@ class NeoCMEPAConverter:
     # Front/back-ish bins are used only for nonsyllabic-vowel glide repair.
     # 2.9 retains the audited ʉ behavior on the w-side, while leaving front rounded y/ʏ
     # on the yod-side.
-    FRONT_VOWELS = {'i', 'ɪ', 'y', 'ʏ', 'ɨ', 'e', 'ɛ', 'ø', 'œ'}
+    FRONT_VOWELS = {'i', 'ɪ', 'y', 'ʏ', 'ɨ', 'e', 'ɛ', 'ø', 'œ', 'ɶ'}
     BACKISH_VOWELS = {'u', 'ʊ', 'ɯ', 'ʉ', 'o', 'ɔ', 'ɵ', 'ɤ', 'ɒ'}
 
     # Unmarked closing diphthongs in sloppy IPA are treated the same way
@@ -654,8 +654,16 @@ class NeoCMEPAConverter:
         syllabic = '̩' in tok
         # The above-form nonsyllabic mark can compose with i/u under NFC.
         decomposed = unicodedata.normalize('NFD', tok)
-        if '̑' in decomposed:
+        if decomposed[0] in self.VOWELS or '̑' in decomposed:
             tok = decomposed
+
+        # Resolve open-vowel position before the remaining phonetic detail is
+        # discarded. Treat a retracted front /a/ or advanced back /ɑ/ as central.
+        base, marks = tok[0], tok[1:]
+        if base in {'a', 'ɑ'}:
+            central_marks = {'̈', '̠' if base == 'a' else '̟'}
+            if any(mark in central_marks for mark in marks):
+                tok = 'ä' + ''.join(mark for mark in marks if mark not in central_marks)
         nonsyllabic = '̯' in tok or '̑' in tok
         palatal = 'ʲ' in tok
         labial = 'ʷ' in tok
@@ -1057,14 +1065,8 @@ class NeoCMEPAConverter:
     def map_vowel(self, base, long=False):
         """Map IPA vowels into the deliberately small Neo-CMEPA vowel bins.
 
-        Front rounded vowels use ö/ő and ü/ű. Short ash uses Latin a,
-        while short /a/ uses Cyrillic а. Long /aː/ uses Latin á. Long ash shares αι with /ɛː/.
-
-        Earlier audit notes:
-        - /ɒ/ is ɔ-like, not a-like.
-        - /ʉ/ is treated as u/w-side rather than i/y-side.
-        - central mid vowels reduce to schwa unless explicitly r-colored.
-        - /ʌ/ shares the schwa spelling; /ɐ/ stays in the open-a bin.
+        Short open vowels preserve four distinct unrounded qualities. Explicit
+        length retains the established long-vowel bins.
         """
         if base == 'ə':
             if long:
@@ -1074,30 +1076,33 @@ class NeoCMEPAConverter:
         if base == 'ʌ':
             return 'ă'
 
-        if base in {'ɜ', 'ɞ'}:
+        if base in {'ɘ', 'ɜ', 'ɞ'}:
             self.note(f"Approximated central vowel {base!r} to schwa 'ă'.")
             return 'ă'
 
+        if base == 'ɶ':
+            self.note("Approximated open front rounded /ɶ/ to the /œ/ bin.")
+            base = 'œ'
         if base in {'ø', 'œ'}:
             return 'ő' if long else 'ö'
         if base in {'y', 'ʏ'}:
             return 'ű' if long else 'ü'
         if base == 'æ':
-            return 'αι' if long else 'a'
+            return 'αι' if long else 'ә'
 
         if base in {'ɤ', 'ɯ'}:
             if long:
                 self.note(f"Length on {base!r} shares the short vowel spelling.")
             return 'ơ' if base == 'ɤ' else 'ư'
 
-        if base in {'a', 'ɑ', 'ɐ'}:
+        if base in {'a', 'ä', 'ɑ', 'ɐ'}:
             if long:
                 if base != 'a':
                     self.note(f"Approximated long vowel {base!r} to Neo-CMEPA long open /aː/.")
                 return 'á'
-            if base != 'a':
-                self.note(f"Approximated vowel {base!r} to Neo-CMEPA short /a/.")
-            return 'а'
+            if base == 'ɐ':
+                self.note("Approximated near-open central /ɐ/ to central /ä/.")
+            return {'a': 'a', 'ä': 'а', 'ɐ': 'а', 'ɑ': 'ա'}[base]
 
         if base in {'e', 'ɛ'}:
             if long:
@@ -1133,9 +1138,11 @@ class NeoCMEPAConverter:
                 if base != 'u':
                     self.note(f"Approximated long vowel {base!r} to Neo-CMEPA long close /uː/.")
                 return 'ú'
+            if base == 'u':
+                return 'у'
             if base != 'ʊ':
                 self.note(f"Approximated vowel {base!r} to Neo-CMEPA short /ʊ/.")
-            return 'у'
+            return 'ұ'
 
         self.note(f"Unhandled vowel {base!r} was marked explicitly.")
         return f'⟦{base}⟧'
