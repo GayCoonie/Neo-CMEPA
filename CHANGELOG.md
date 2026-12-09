@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.6
+
+- Use Cyrillic а for short /a/, Greek α for /ä/, Latin ɪ for the KIT bin and Latin ɛ for the DRESS bin. Short /ɐ/ joins /ʌ ə/ at ă. Explicit long vowels retain their previous outputs.
+- Spell /v/ with Latin v and /ɹ ɻ/ with Latin r. Rhotic trills and taps retain Cyrillic р. IPA /β/ retains Greek β.
+- Apply the positional w-glide rule to /ɰ/, including ў after a nucleus. Preserve short α, ɪ and ɛ in line-initial position.
+
 ## 3.0.5
 
 - Distinguish short /æ a ä ɑ/ as ә, Latin a, Cyrillic а, and Armenian ա. Quantize /ɐ/ to central Cyrillic а. Normalize open-vowel position marks before dropping other phonetic detail.

@@ -9,7 +9,7 @@ import unicodedata
 
 
 class NeoCMEPAConverter:
-    VERSION = '3.0.5'
+    VERSION = '3.0.6'
     IPA_DELIMS = {'/', '[', ']', '⟨', '⟩', '‿'}
     STRESS_MARKS = {'ˈ', 'ˌ', '‖', '¦', 'ʼ'}
     SYL_MARKS = {'.', '·', '|'}
@@ -94,7 +94,7 @@ class NeoCMEPAConverter:
 
     EXACT_CONSONANTS = {
         'p': 'p', 'b': 'b', 't': 't', 'd': 'd', 'k': 'k', 'g': 'g',
-        'f': 'f', 'v': 'β', 'm': 'm', 'n': 'n', 'ŋ': 'ң', 'l': 'l', 'r': 'р',
+        'f': 'f', 'v': 'v', 'm': 'm', 'n': 'n', 'ŋ': 'ң', 'l': 'l', 'r': 'р', 'ɹ': 'r', 'ɻ': 'r',
         'w': 'w', 'ʍ': 'hw', 'j': 'y', 'z': 'z', 'h': 'h',
         'θ': 'θ', 'ð': 'δ', 'ʃ': 'ш', 'ʒ': 'ž',
         't͡ʃ': 'ч', 'tʃ': 'ч', 'ʧ': 'ч',
@@ -123,14 +123,11 @@ class NeoCMEPAConverter:
         'β': ('β', "Mapped IPA bilabial fricative 'β' to Neo-CMEPA voiced fricative beta 'β'."),
         'ɸ': ('f', "Approximated bilabial fricative 'ɸ' to contextual Neo-CMEPA /f/."),
         'ʋ': ('w', "Approximated labiodental approximant 'ʋ' to 'w'."),
-        'ɰ': ('w', "Approximated velar approximant 'ɰ' to 'w'."),
         'ʝ': ('y', "Approximated voiced palatal fricative 'ʝ' to Latin 'y'."),
         'ɦ': ('h', "Approximated breathy 'ɦ' to 'h'."),
         'ʔ': ('h', "Approximated glottal stop 'ʔ' to 'h'."),
         'ɲ': ('n', "Approximated palatal nasal 'ɲ' to 'n'."),
         'ɳ': ('n', "Approximated retroflex nasal 'ɳ' to 'n'."),
-        'ɹ': ('р', "Approximated 'ɹ' to Cyrillic 'р'."),
-        'ɻ': ('р', "Approximated retroflex approximant 'ɻ' to Cyrillic 'р'."),
         'ɾ': ('р', "Approximated flap 'ɾ' to Cyrillic 'р'."),
         'ɽ': ('р', "Approximated retroflex flap 'ɽ' to Cyrillic 'р'."),
         'ʀ': ('р', "Approximated uvular trill 'ʀ' to Cyrillic 'р'."),
@@ -224,6 +221,9 @@ class NeoCMEPAConverter:
     def capitalize_first_word(self, line):
         for i, ch in enumerate(line):
             if ch.isalpha():
+                # Preserve the short trial glyphs. The long digraph αι keeps its usual case.
+                if ch in {'ɪ', 'ɛ'} or (ch == 'α' and not line.startswith('αι', i)):
+                    return line
                 return line[:i] + ch.upper() + line[i + 1:]
         return line
 
@@ -687,6 +687,10 @@ class NeoCMEPAConverter:
             self.note("Normalized IPA 'ɡ' to 'g'.")
             stripped = 'g'
 
+        if stripped == 'ɰ':
+            self.note("Approximated velar approximant 'ɰ' as a positional w-glide.")
+            stripped = 'w'
+
         if stripped == 'ʋ':
             self.note("Approximated labiodental approximant 'ʋ' to 'w'.")
             stripped = 'w'
@@ -1101,15 +1105,15 @@ class NeoCMEPAConverter:
                     self.note(f"Approximated long vowel {base!r} to Neo-CMEPA long open /aː/.")
                 return 'á'
             if base == 'ɐ':
-                self.note("Approximated near-open central /ɐ/ to central /ä/.")
-            return {'a': 'a', 'ä': 'а', 'ɐ': 'а', 'ɑ': 'ա'}[base]
+                self.note("Approximated near-open central /ɐ/ to the STRUT/schwa spelling ă.")
+            return {'a': 'а', 'ä': 'α', 'ɐ': 'ă', 'ɑ': 'ա'}[base]
 
         if base in {'e', 'ɛ'}:
             if long:
                 return 'é' if base == 'e' else 'αι'
             if base != 'ɛ':
                 self.note(f"Approximated vowel {base!r} to Neo-CMEPA short /ɛ/.")
-            return 'э'
+            return 'ɛ'
 
         if base in {'i', 'ɪ', 'ɨ'}:
             if long:
@@ -1118,7 +1122,7 @@ class NeoCMEPAConverter:
                 return 'í'
             if base != 'ɪ':
                 self.note(f"Approximated vowel {base!r} to Neo-CMEPA short /ɪ/.")
-            return 'і'
+            return 'ɪ'
 
         if base in {'o', 'ɔ', 'ɵ', 'ɒ'}:
             if long:
