@@ -9,7 +9,7 @@ import unicodedata
 
 
 class NeoCMEPAConverter:
-    VERSION = '3.0.3'
+    VERSION = '3.0.4'
     IPA_DELIMS = {'/', '[', ']', '⟨', '⟩', '‿'}
     STRESS_MARKS = {'ˈ', 'ˌ', '‖', '¦', 'ʼ'}
     SYL_MARKS = {'.', '·', '|'}
@@ -1064,11 +1064,14 @@ class NeoCMEPAConverter:
         - /ɒ/ is ɔ-like, not a-like.
         - /ʉ/ is treated as u/w-side rather than i/y-side.
         - central mid vowels reduce to schwa unless explicitly r-colored.
-        - /ʌ/ and /ɐ/ fall to the open-a bin rather than the ɛ bin.
+        - /ʌ/ shares the schwa spelling; /ɐ/ stays in the open-a bin.
         """
         if base == 'ə':
             if long:
                 self.note("Long schwa was reduced to short schwa 'ă'.")
+            return 'ă'
+
+        if base == 'ʌ':
             return 'ă'
 
         if base in {'ɜ', 'ɞ'}:
@@ -1082,7 +1085,12 @@ class NeoCMEPAConverter:
         if base == 'æ':
             return 'αι' if long else 'a'
 
-        if base in {'a', 'ɑ', 'ɐ', 'ʌ'}:
+        if base in {'ɤ', 'ɯ'}:
+            if long:
+                self.note(f"Length on {base!r} shares the short vowel spelling.")
+            return 'ơ' if base == 'ɤ' else 'ư'
+
+        if base in {'a', 'ɑ', 'ɐ'}:
             if long:
                 if base != 'a':
                     self.note(f"Approximated long vowel {base!r} to Neo-CMEPA long open /aː/.")
@@ -1107,9 +1115,9 @@ class NeoCMEPAConverter:
                 self.note(f"Approximated vowel {base!r} to Neo-CMEPA short /ɪ/.")
             return 'і'
 
-        if base in {'o', 'ɔ', 'ɵ', 'ɤ', 'ɒ'}:
+        if base in {'o', 'ɔ', 'ɵ', 'ɒ'}:
             if long:
-                if base in {'o', 'ɵ', 'ɤ'}:
+                if base in {'o', 'ɵ'}:
                     if base != 'o':
                         self.note(f"Approximated long vowel {base!r} to Neo-CMEPA long close /oː/.")
                     return 'ó'
@@ -1120,7 +1128,7 @@ class NeoCMEPAConverter:
                 self.note(f"Approximated vowel {base!r} to Neo-CMEPA short /ɔ/.")
             return 'ɔ'
 
-        if base in {'u', 'ʊ', 'ɯ', 'ʉ'}:
+        if base in {'u', 'ʊ', 'ʉ'}:
             if long:
                 if base != 'u':
                     self.note(f"Approximated long vowel {base!r} to Neo-CMEPA long close /uː/.")

@@ -32,6 +32,7 @@ class ConverterTests(unittest.TestCase):
     def test_core_vowel_bins(self):
         for ipa, short, long in [
             ('ø', 'ö', 'ő'), ('œ', 'ö', 'ő'), ('y', 'ü', 'ű'), ('ʏ', 'ü', 'ű'),
+            ('ɤ', 'ơ', 'ơ'), ('ɯ', 'ư', 'ư'), ('ʌ', 'ă', 'ă'),
             ('æ', 'a', 'αι'), ('a', 'а', 'á'), ('ɛ', 'э', 'αι'),
             ('e', 'э', 'é'), ('i', 'і', 'í'), ('o', 'ɔ', 'ó'), ('u', 'у', 'ú'),
         ]:
@@ -41,8 +42,13 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual([ord(ch) for ch in self.convert('/æ a/', capitalize_lines=False)[::2]],
                          [0x0061, 0x0430])
 
+    def test_back_unrounded_nuclei_and_glides(self):
+        self.assertEqual(self.convert("/ɤ̟d ɯ̽t kʌt ɐ ɑ ɒ/"), "Ơd ưt kăt а а ɔ")
+        self.assertEqual(self.convert("/ɯj ɤw aɯ̯ ɤ̯a/", strict_diphthongs=True),
+                         "Ưй ơў аў wа")
+
     def test_long_a_uses_acute_across_the_open_a_bin(self):
-        self.assertEqual(self.convert("/aː ɑː ɐː ʌː æː ɛː a æ/"), "Á á á á αι αι а a")
+        self.assertEqual(self.convert("/aː ɑː ɐː ʌː æː ɛː a æ/"), "Á á á ă αι αι а a")
         self.assertEqual(self.convert("/aːɪə/", geminate_diphthong_glides=True), "Áй'yă")
 
     def test_voiceless_laterals_are_one_unit(self):

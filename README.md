@@ -1,4 +1,4 @@
-# Neo-CMEPA 3.0.3
+# Neo-CMEPA 3.0.4
 
 **Licensing:** Owner-controlled code is **Expat (MIT) OR Apache-2.0** (`MIT OR Apache-2.0`): choose [Expat](LICENSE) or [Apache-2.0](LICENSE-APACHE). Original non-code is [CC BY 4.0](LICENSE-CC-BY-4.0). [Scope and prior grants](LICENSING.md) and [third-party exceptions](THIRD_PARTY_NOTICES.md) apply; these files do not relicense dependencies.
 
@@ -98,7 +98,7 @@ Retained from the 2.5 audit:
 - Fallback binning remains audited so broad IPA approximations are more logically grouped:
   - /ɒ/ stays in the /ɔ/ bin rather than the /a/ bin
   - /ʉ/ falls on the /u/ and w side rather than the /i/ and yod side
-  - /ʌ/ and /ɐ/ fall to the open /a/ bin rather than the /ɛ/ bin
+  - /ɐ/ falls to the open /a/ bin
   - /ɜ/ and /ɞ/ reduce to schwa `ă`
   - rhotic approximations use Cyrillic `р`
 
@@ -291,7 +291,9 @@ Nonsyllabic back vowels are first normalized to /w/, then rendered according to 
 | /ɪ/ | `і` |
 | /ɔ/ | `ɔ` |
 | /ʊ/ | `у` |
-| /ə/ | `ă` |
+| /ə ʌ/ | `ă` |
+| /ɤ ɤː/ | `ơ` |
+| /ɯ ɯː/ | `ư` |
 
 ### Long open vowels
 
@@ -563,14 +565,14 @@ The voiced and voiceless sh-like series are not collapsed together.
 
 | IPA | Approximation |
 |---|---|
-| /ɑ ɐ ʌ/ | short /a/ territory -> `а`; long -> `á` |
+| /ɑ ɐ/ | short /a/ territory -> `а`; long -> `á` |
 | /ɒ/ | /ɔ/ territory -> `ɔ`; long -> `ò` |
 | /ɜ ɞ/ | schwa territory -> `ă` |
 | /e/ | /ɛ/ or /eː/ territory depending on length |
 | /ɨ/ | /ɪ/ or /iː/ territory depending on length; nonsyllabic forms become yod |
 | /ʉ/ | /ʊ/ or /uː/ territory depending on length; nonsyllabic forms become w-glide |
-| /ɵ ɤ/ | /ɔ/ or /oː/ territory depending on length; short -> `ɔ` |
-| /ɯ/ | /ʊ/ or /uː/ territory depending on length |
+| /ɵ/ | /ɔ/ or /oː/ territory depending on length; short -> `ɔ` |
+| /ʌ ʌː/ | schwa territory -> `ă` |
 
 Central and rounded high vowels are no longer all forced into the same front/yod bin.
 

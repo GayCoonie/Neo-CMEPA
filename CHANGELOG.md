@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.4
+
+- Spell syllabic /ɤ/ with ơ and /ɯ/ with ư. Both use the same letter for long and short input.
+- Map STRUT /ʌ/ to the existing schwa spelling ă.
+
 ## 3.0.3
 
 - Change the long open /aː/ bin from Greek α to Latin á.
