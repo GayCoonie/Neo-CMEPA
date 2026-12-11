@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.0 alpha 5
+
+Package version `4.0.0a5`. These controls are selected for audition against the 3.5 singing baseline.
+
+- Use `ҷ` for /dʒ/ and `ц` for /ts/, including tie-bar forms and IPA ligatures. A syllable boundary can distinguish /at.sa/ from /at͡sa/ in ordinary syllabification.
+- Write short /e i o ʊ/ with `é í ο ụ`. The third letter is Greek omicron. Long /eː iː oː/ keep `ė į óó`. Short /ʉ/ retains `ẁ`. The existing fallback for /ɪː ɨː/ shares `í` with short /i/.
+- Write /ɯː/ as `u’` (U+0075, U+2019) and /ɯ/ as `ư`. The final curly mark survives both lowercase and capitalized output, including when syllable separators are omitted.
+
 ## 4.0 alpha 4
 
 Package version `4.0.0a4`.

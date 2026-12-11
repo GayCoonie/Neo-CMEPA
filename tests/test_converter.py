@@ -17,7 +17,7 @@ class ConverterTests(unittest.TestCase):
 
     def test_readme_example_matches_converter(self):
         source = "/swɛt sɔŋ fal al knixt gnat ʍeːl wɔːrd rɛːd rɔːtə faːdər θaŋk ja aɪ aʊ ʒa/"
-        expected = "Σwɛt σɔң fαll αll κνịkht гнαt hwėll wɔɔρd ρɛɛd ρɔɔ'tă fả'dăρ θαңk yα αй αў ժα"
+        expected = "Σwɛt σɔң fαll αll κνíkht гнαt hwėll wɔɔρd ρɛɛd ρɔɔ'tă fả'dăρ θαңk yα αй αў ժα"
         self.assertEqual(self.convert(source), expected)
 
     def test_sigma_at_syllable_and_word_boundaries(self):
@@ -31,7 +31,7 @@ class ConverterTests(unittest.TestCase):
 
     def test_final_sigma_with_labels_case_punctuation_and_compounds(self):
         text = '[chorus σ]\ns\nss\nsas-stas, (as)! s?\nt͡sa, at͡s!'
-        expected = '[chorus σ]\nΣ\nΣς\nΣας-σtας, (ας)! ς?\nTσα, αtς!'
+        expected = '[chorus σ]\nΣ\nΣς\nΣας-σtας, (ας)! ς?\nЦα, αц!'
         for unmarked in (False, True):
             with self.subTest(no_syllabification=unmarked):
                 self.assertEqual(self.convert(text, no_syllabification=unmarked), expected)
@@ -45,11 +45,25 @@ class ConverterTests(unittest.TestCase):
     def test_consonant_spellings_keep_affricates_and_voicing_distinct(self):
         self.assertEqual(self.convert('/g ɡ ɣ v av s z ʃ ʒ tʃ dʒ ʍ ɛ/',
                                       capitalize_lines=False),
-                         'g g ɠ v αv ς z ş ժ č џ hw ɛ')
+                         'g g ɠ v αv ς z ş ժ č ҷ hw ɛ')
 
     def test_tied_and_untied_s_components(self):
         self.assertEqual(self.convert('/t͡s t͜s ʦ ts d͡z d͜z ʣ dz/', capitalize_lines=False),
-                         'tς tς tς tς dz dz dz dz')
+                         'ц ц ц ц dz dz dz dz')
+
+    def test_alpha5_affricates_and_marked_vowel(self):
+        for ipa in ('dʒ', 'd͡ʒ', 'd͜ʒ', 'ʤ'):
+            self.assertEqual(self.convert(f"/{ipa}a a{ipa}/"), "Ҷα αҷ")
+        for ipa in ('ts', 't͡s', 't͜s', 'ʦ'):
+            self.assertEqual(self.convert(f"/{ipa}a a{ipa}/"), "Цα αц")
+        self.assertEqual(self.convert("/at.sa/"), "Αt'σα")
+        self.assertEqual(self.convert("ɯː.a"), "U’'α")
+        self.assertEqual(self.convert("ɯː.a", no_syllabification=True), "U’α")
+        self.assertEqual(self.convert("ʊ\ne\ni\no"), "Ụ\nÉ\nÍ\nΟ")
+        for ipa, target in [('e', 'é'), ('i', 'í'), ('o', 'ο'), ('ʊ', 'ụ'), ('ɯː', 'u’')]:
+            with self.subTest(ipa=ipa):
+                self.assertEqual(self.convert(f"/j{ipa} {ipa}j/", capitalize_lines=False,
+                                              strict_diphthongs=True), f"y{target} {target}й")
 
     def test_fallback_doubling_obeys_latin_spelling(self):
         for ipa, medial, final in [('s', 'σ', 'ς'), ('g', 'g', 'gg'),
@@ -68,8 +82,8 @@ class ConverterTests(unittest.TestCase):
 
     def test_release_spellings_in_both_output_modes(self):
         ipa = 't͡ʃ\nt͜ʃ\nʧ\ntʃ\nx\nç\nz\na\naː\neː\nɪ\nɪ̈\ni\nɨ\ny\noː\nu\nuː\nə\nʌ'
-        lower = 'č\nč\nč\nč\nkh\nχ\nz\nα\nả\nė\nị\nị\nị\nị\nү\nóó\nú\nū\nă\nă'
-        upper = 'Č\nČ\nČ\nČ\nKh\nΧ\nZ\nΑ\nẢ\nĖ\nỊ\nỊ\nỊ\nỊ\nҮ\nÓó\nÚ\nŪ\nĂ\nĂ'
+        lower = 'č\nč\nč\nč\nkh\nχ\nz\nα\nả\nė\nị\nị\ní\nị\nү\nóó\nú\nū\nă\nă'
+        upper = 'Č\nČ\nČ\nČ\nKh\nΧ\nZ\nΑ\nẢ\nĖ\nỊ\nỊ\nÍ\nỊ\nҮ\nÓó\nÚ\nŪ\nĂ\nĂ'
         for unmarked in (False, True):
             for caps, expected in [(False, lower), (True, upper)]:
                 with self.subTest(no_syllabification=unmarked, capitalize_lines=caps):
@@ -84,7 +98,8 @@ class ConverterTests(unittest.TestCase):
     def test_vowel_codepoints(self):
         # Some of these strings look alike in the fonts used by the audit site.
         cases = {
-            'u': (0x00FA,), 'y': (0x04AF,), 'ʊ': (0x1E81,), 'ɪ': (0x1ECB,),
+            'u': (0x00FA,), 'y': (0x04AF,), 'ʊ': (0x1EE5,), 'ɯː': (0x0075, 0x2019),
+            'e': (0x00E9,), 'i': (0x00ED,), 'o': (0x03BF,), 'ɪ': (0x1ECB,),
             'eː': (0x0117,), 'iː': (0x012F,), 'uː': (0x016B,),
             'aː': (0x1EA3,), 'oː': (0x00F3, 0x00F3),
             'æː': (0x04D9, 0x04D9), 'ɛː': (0x025B, 0x025B),
@@ -141,10 +156,10 @@ class ConverterTests(unittest.TestCase):
 
     def test_trial_vowels_and_positional_glides(self):
         self.assertEqual(self.convert("ɪ̈ e̞ ɤ̟ æ̝ ɐ̠ ä", strict_diphthongs=True),
-                         "Ị ɛ ơ ә ă α")
+                         "Ị é ơ ә ă α")
         self.assertEqual(self.convert("ɪ̈ɰ ɐ̠ɰ ɰä äɰ", strict_diphthongs=True),
                          "Ịў ăў wα αў")
-        self.assertEqual(self.convert("äj\nɪ̈j\ne̞\næː\nɛː"), "Αй\nỊй\nƐ\nӘә\nƐɛ")
+        self.assertEqual(self.convert("äj\nɪ̈j\ne̞\næː\nɛː"), "Αй\nỊй\nÉ\nӘә\nƐɛ")
 
     def test_contextual_glides(self):
         self.assertEqual(self.convert("/ja nja aj aɪ ɔɪ ajm/"), "Yα nyα αй αй ɔй αйm")
@@ -162,10 +177,10 @@ class ConverterTests(unittest.TestCase):
     def test_core_vowel_bins(self):
         for ipa, short, long in [
             ('ø', 'ö', 'ő'), ('œ', 'œu', 'ő'), ('y', 'ү', 'ű'), ('ʏ', 'ü', 'ű'),
-            ('ɤ', 'ơ', 'ơ'), ('ɯ', 'ư', 'ư'), ('ʌ', 'ă', 'ă'),
+            ('ɤ', 'ơ', 'ơ'), ('ɯ', 'ư', 'u’'), ('ʌ', 'ă', 'ă'),
             ('æ', 'ә', 'әә'), ('a', 'α', 'ả'), ('ä', 'α', 'á'), ('ɑ', 'ա', 'á'),
-            ('ɐ', 'ă', 'á'), ('ʊ', 'ẁ', 'ú'), ('ʉ', 'ẁ', 'ú'), ('ɛ', 'ɛ', 'ɛɛ'),
-            ('e', 'ɛ', 'ė'), ('i', 'ị', 'į'), ('o', 'ɔ', 'óó'), ('u', 'ú', 'ū'),
+            ('ɐ', 'ă', 'á'), ('ʊ', 'ụ', 'ú'), ('ʉ', 'ẁ', 'ú'), ('ɛ', 'ɛ', 'ɛɛ'),
+            ('e', 'é', 'ė'), ('i', 'í', 'į'), ('o', 'ο', 'óó'), ('u', 'ú', 'ū'),
         ]:
             with self.subTest(ipa=ipa):
                 self.assertEqual(self.convert(f'/{ipa} {ipa}ː/', capitalize_lines=False),
@@ -177,13 +192,13 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(self.convert('/ä ä a̠ ɑ̟ ɑ̈ ɑ a æ/'), 'Α α α α α ա α ә')
         self.assertEqual(self.convert('/äj äw ɑj æw ã ä̃/'), 'Αй αў աй әў α α')
         self.assertEqual(self.convert('/æ/\n/a/\n/ä/\n/ɑ/\n/ʊ/\n/u/'),
-                         'Ә\nΑ\nΑ\nԱ\nẀ\nÚ')
+                         'Ә\nΑ\nΑ\nԱ\nỤ\nÚ')
 
     def test_explicit_vowels_and_glides_with_new_short_bins(self):
         self.assertEqual(self.convert('/ä.ʊ ɑ.u æ.ɯ a.ɤ/', strict_diphthongs=True),
-                         "Α'ẁ ա'ú ә'ư α'ơ")
+                         "Α'ụ ա'ú ә'ư α'ơ")
         self.assertEqual(self.convert('/ä.ʊ ɑ.u æ.ɯ a.ɤ/', strict_diphthongs=True,
-                                      no_syllabification=True), 'Αẁ աú әư αơ')
+                                      no_syllabification=True), 'Αụ աú әư αơ')
         self.assertEqual(self.convert('/äʊ̯ aʊ̯ ɑʊ̯ æʊ̯/'), 'Αў αў աў әў')
 
     def test_remaining_ipa_chart_vowel_fallbacks(self):
@@ -244,7 +259,7 @@ class ConverterTests(unittest.TestCase):
 
     def test_offglides_and_explicit_boundaries(self):
         self.assertEqual(self.convert('/a.i a.jə a.wə a.i̯ə a.u̯ə ajə awə/'),
-                         "Α'ị α'yă α'wă α'yă α'wă α'yă α'wă")
+                         "Α'í α'yă α'wă α'yă α'wă α'yă α'wă")
         self.assertEqual(self.convert('/pa.aɪə aʊə.ta aɪtə aɪstra/'),
                          "Pα'αй'ă αў'ă'tα αй'tă αй'σtρα")
         self.assertEqual(self.convert('/aɪə-aʊə/', geminate_diphthong_glides=True),
@@ -284,34 +299,34 @@ class ConverterTests(unittest.TestCase):
             self.assertEqual(self.convert(
                 "/eje ewe e.je e.we ej.e ew.e eɪ̯e ejje adjɛ agwɔd/",
                 geminate_diphthong_glides=True, resyllabify_output=resyllabify,
-            ), "Ɛй'yɛ ɛў'wɛ ɛ'yɛ ɛ'wɛ ɛй'yɛ ɛў'wɛ ɛй'yɛ ɛй'yɛ αd'yɛ "
+            ), "Éй'yé éў'wé é'yé é'wé éй'yé éў'wé éй'yé éй'yé αd'yɛ "
                + ("αg'wɔd" if resyllabify else "α'gwɔd"))
 
     def test_strict_vowels_and_explicit_glides(self):
         self.assertEqual(self.convert(
             "/diuf di.uf djuf di̯uf diwf diu̯f aːiu ə.aei u̯ɔd aȋə/",
             strict_diphthongs=True, capitalize_lines=False,
-        ), "dị'úff dị'úff dyúff dyúff dịўff dịўff ả'ị'ú ă'α'ɛ'ị wɔd αй'ă")
-        self.assertEqual(self.convert("/diuf/"), "Dịўff")
+        ), "dí'úff dí'úff dyúff dyúff díўff díўff ả'í'ú ă'α'é'í wɔd αй'ă")
+        self.assertEqual(self.convert("/diuf/"), "Díўff")
         self.assertEqual(self.convert("/aɪ̯ə-eje/", strict_diphthongs=True,
-                                     geminate_diphthong_glides=True), "Αй'yă-ɛй'yɛ")
+                                     geminate_diphthong_glides=True), "Αй'yă-éй'yé")
 
     def test_unmarked_output_ignores_boundaries_before_repair(self):
         for mark in ('.', '·', '|'):
             with self.subTest(mark=mark):
                 self.assertEqual(self.convert(f'/di{mark}uf a{mark}jə/',
-                    no_syllabification=True, geminate_diphthong_glides=True), "Dịўff αйyă")
+                    no_syllabification=True, geminate_diphthong_glides=True), "Díўff αйyă")
                 self.assertEqual(self.convert(f'/di{mark}uf/',
-                    strict_diphthongs=True, no_syllabification=True), "Dịúff")
+                    strict_diphthongs=True, no_syllabification=True), "Díúff")
 
     def test_unmarked_output_preserves_whitespace_and_blocks_extra_copies(self):
         self.assertEqual(self.convert(
             "  /aj/  \t/a/  /ak/ /a/\r\n/aw/\n\n/a/ /aw/, /a/ /ap.ta/-/ewe/  ",
             no_syllabification=True, resyllabify_output=True, universal_gemination=True,
             geminate_diphthong_glides=True, capitalize_lines=False,
-        ), "  αй  \tyα  αk α\r\nαў\n\nα αў, α αptα-ɛўwɛ  ")
+        ), "  αй  \tyα  αk α\r\nαў\n\nα αў, α αptα-éўwé  ")
         self.assertEqual(self.convert("/aɪtə aɪə eje/", no_syllabification=True),
-                         "Αйtă αйă ɛyɛ")
+                         "Αйtă αйă éyé")
 
     def test_unmarked_output_preserves_phoneme_spellings(self):
         text = "/af al afa ala af.a a.la fa la afla aɸa aɫa ap ata at.ta/"
@@ -327,12 +342,12 @@ class ConverterTests(unittest.TestCase):
         text, notes = self.converter.convert_text(source, strict_diphthongs=True,
             no_syllabification=True, geminate_diphthong_glides=True,
             universal_gemination=True, resyllabify_output=True)
-        self.assertEqual(text, tag + "Ɛйyɛ\r\n\r\nDịúff\r\n[chorus]")
+        self.assertEqual(text, tag + "Éйyé\r\n\r\nDíúff\r\n[chorus]")
         self.assertFalse(any("🎵" in note for note in notes))
 
     def test_bracket_majority_counts_nonblank_lines_across_the_song(self):
         source = "[aɪ]\n\n  \n[ewe]\na\n"
-        self.assertEqual(self.convert(source), "Αй\n\n  \nƐ'wɛ\nΑ\n")
+        self.assertEqual(self.convert(source), "Αй\n\n  \nÉ'wé\nΑ\n")
         self.assertEqual(self.convert("[aɪ]"), "Αй")
         self.assertEqual(self.convert("[verse]\na"), "[verse]\nΑ")
         self.assertEqual(self.convert("[verse]\na\na"), "[verse]\nΑ\nΑ")

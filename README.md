@@ -1,4 +1,4 @@
-# Neo-CMEPA 4.0 alpha 4
+# Neo-CMEPA 4.0 alpha 5
 
 **Licensing:** Owner-controlled code is **Expat (MIT) OR Apache-2.0** (`MIT OR Apache-2.0`): choose [Expat](LICENSE) or [Apache-2.0](LICENSE-APACHE). Original non-code is [CC BY 4.0](LICENSE-CC-BY-4.0). [Scope and prior grants](LICENSING.md) and [third-party exceptions](THIRD_PARTY_NOTICES.md) apply; these files do not relicense dependencies.
 
@@ -16,7 +16,7 @@ As a result, Neo-CMEPA is:
 - **empirically tuned**
 - and often **orthographically cursed**
 
-Version 4.0 alpha 4 (`4.0.0a4`) includes the spellings selected in the Hob and Lowrie singing trial. The same mappings ship in the stable 3.5 converter on `main`. [Open stable 3.5 in Colab](https://colab.research.google.com/github/GayCoonie/Neo-CMEPA/blob/main/neo_cmepa_from_ipa.ipynb) · [Open the 4.0 alpha notebook in Colab](https://colab.research.google.com/github/GayCoonie/Neo-CMEPA/blob/v4.0-alpha/neo_cmepa_from_ipa.ipynb) · [Stable 3.0.6 baseline](https://github.com/GayCoonie/Neo-CMEPA/tree/56ddbbb55a760221415a5789719cb21be8ddb7ea)
+Version 4.0 alpha 5 (`4.0.0a5`) adds seven spellings selected for a singing trial. Stable 3.5 on `main` retains the Hob and Lowrie trial spellings. [Open stable 3.5 in Colab](https://colab.research.google.com/github/GayCoonie/Neo-CMEPA/blob/main/neo_cmepa_from_ipa.ipynb) · [Open the 4.0 alpha notebook in Colab](https://colab.research.google.com/github/GayCoonie/Neo-CMEPA/blob/v4.0-alpha/neo_cmepa_from_ipa.ipynb) · [Stable 3.0.6 baseline](https://github.com/GayCoonie/Neo-CMEPA/tree/56ddbbb55a760221415a5789719cb21be8ddb7ea)
 
 ---
 
@@ -41,11 +41,11 @@ Neo-CMEPA prioritizes:
 
 ---
 
-## The 4.0 alpha 4 mappings
+## The 4.0 alpha 5 mappings
 
 The tables show lowercase spellings. By default, the first alphabetic character of each converted line takes its Unicode uppercase form. This gives Greek `Α` for /a ä/, `Σ` for line-initial /s/ even when it stands alone, and Latin `Ị` and `Ɛ` for /ɪ/ and /ɛ/. Use `--no-capitalize-lines` for lowercase output.
 
-| Consonant | 3.0.6 | 4.0 alpha 4 |
+| Consonant | 3.0.6 | 4.0 alpha 5 |
 |---|---|---|
 | /ɡ/ | `g` | `g` |
 | /ɣ/ | `γ` | `ɠ` |
@@ -60,13 +60,13 @@ The tables show lowercase spellings. By default, the first alphabetic character 
 | /z/ | `z` | `z` |
 | /j/ | `y` or `й` | onset `y`, coda `й` |
 
-| Vowel | 3.0.6 | 4.0 alpha 4 |
+| Vowel | 3.0.6 | 4.0 alpha 5 |
 |---|---|---|
 | /a/ | `а` | `α` |
 | /ɪ ɪ̈/ | `ɪ` | `ị` |
 | /ə ʌ/ | `ă` | `ă` |
 | /œ/ | `ö` | `œu` |
-| /ʊ/ | `ұ` | `ẁ` |
+| /ʊ/ | `ұ` | `ụ` |
 | /u/ | `у` | `ú` |
 | /y/ | `ü` | `ү` |
 | /aː/ | `á` | `ả` |
@@ -78,7 +78,9 @@ The tables show lowercase spellings. By default, the first alphabetic character 
 | /ɔː/ | `ò` | `ɔɔ` |
 | /uː/ | `ú` | `ū` |
 
-Use Greek chi `χ` (U+03C7) for palatal /ç/ and Latin `kh` for velar /x/. Short /u/ uses Latin `ú` (U+00FA), and short /y/ uses Cyrillic straight u `ү` (U+04AF). Long /oː/ takes two Latin o letters with acute accents, `óó` (U+00F3 twice). The two letters of `әә` for /æː/ are Cyrillic schwas (U+04D9). Schwa and STRUT share Romanian `ă` (U+0103). Short /i ɨ/ follow KIT to `ị`, and short /ä/ shares Greek `α` with /a/.
+Use Greek chi `χ` (U+03C7) for palatal /ç/ and Latin `kh` for velar /x/. Short /u/ uses Latin `ú` (U+00FA), and short /y/ uses Cyrillic straight u `ү` (U+04AF). Long /oː/ takes two Latin o letters with acute accents, `óó` (U+00F3 twice). The two letters of `әә` for /æː/ are Cyrillic schwas (U+04D9). Schwa and STRUT share Romanian `ă` (U+0103). Short /ɨ/ follows KIT to `ị`, and short /ä/ shares Greek `α` with /a/.
+
+In this alpha, short /o/ takes Greek omicron `ο` (U+03BF), short /e i ʊ/ take `é í ụ`, and /ɯː/ takes Latin `u` plus a right single quotation mark `’` (U+2019). That mark is part of the vowel. In /ɯː.a/, lowercase output is `u’'α`, or `u’α` with syllable marking disabled. The short /i/ spelling coincides with the existing `í` fallback for /ɪː ɨː/. Untied /ts/ selects the affricate. With ordinary syllabification, /at.sa/ preserves separate consonants as `αt'σα`.
 
 The converter uses `hw` for /ʍ/, `ɛ` for short /ɛ/, `лх` for voiceless laterals and `κν` and `гн` for historical /kn/ and /gn/ onsets. A marked or inferred falling offglide stays with its nucleus when another vowel follows. Optional glide copying can supply an onset to the following syllable.
 
@@ -159,7 +161,8 @@ The trills /r ʀ/, taps /ɾ ɽ/ and uvular fricative /ʁ/ use Greek rho `ρ` (U+
 | /ʃ/ | `ş` | voiceless sh-like fricative |
 | /ʒ/ | `ժ` | voiced zh-like fricative |
 | /tʃ/ | `č` | also used for tied/untied affricate variants |
-| /dʒ/ | `џ` | explicit separate representation |
+| /dʒ/ | `ҷ` | Cyrillic che with descender (U+04B7) |
+| /ts/ | `ц` | Cyrillic tse (U+0446) |
 | /ŋ/ | `ң` | velar nasal |
 | /x/ | `kh` | voiceless velar |
 | /ɣ/ | `ɠ` | voiced velar |
@@ -183,8 +186,8 @@ Use Greek final sigma `ς` (U+03C2) for /s/ at the end of an output word, includ
 | /as/ | `Ας` | `ας` |
 | /hɔrs/ | `Hɔρς` | `hɔρς` |
 | /s/ | `Σ` | `ς` |
-| /at͡s/ | `Αtς` | `αtς` |
-| /t͡sa/ | `Tσα` | `tσα` |
+| /at͡s/ | `Αц` | `αц` |
+| /t͡sa/ | `Цα` | `цα` |
 
 The choice follows the output word boundary. With default settings /as a/ gives `Ας α`. With universal gemination it becomes a single prosodic word, `Ασ'σα`, and both sigmas are internal.
 
@@ -292,16 +295,16 @@ Each row shows the output for a syllabic vowel, with and without the IPA length 
 
 | IPA | Short | Long | IPA | Short | Long |
 |---|---|---|---|---|---|
-| /a/ | `α` | `ả` | /e/ | `ɛ` | `ė` |
+| /a/ | `α` | `ả` | /e/ | `é` | `ė` |
 | /ä/ | `α` | `á` | /ɛ/ | `ɛ` | `ɛɛ` |
-| /ɑ/ | `ա` | `á` | /i/ | `ị` | `į` |
+| /ɑ/ | `ա` | `á` | /i/ | `í` | `į` |
 | /æ/ | `ә` | `әә` | /ɪ/ | `ị` | `í` |
 | /ə/ | `ă` | `ă` | /u/ | `ú` | `ū` |
-| /ø/ | `ö` | `ő` | /ʊ/ | `ẁ` | `ú` |
-| /œ/ | `œu` | `ő` | /o/ | `ɔ` | `óó` |
+| /ø/ | `ö` | `ő` | /ʊ/ | `ụ` | `ú` |
+| /œ/ | `œu` | `ő` | /o/ | `ο` | `óó` |
 | /y/ | `ү` | `ű` | /ɔ/ | `ɔ` | `ɔɔ` |
 | /ʏ/ | `ü` | `ű` | /ɤ/ | `ơ` | `ơ` |
-| /ɯ/ | `ư` | `ư` | | | |
+| /ɯ/ | `ư` | `u’` | | | |
 
 ---
 
@@ -343,9 +346,9 @@ The Python keywords and CLI flags below can be combined. All three options are o
 | `no_syllabification=True` / `--no-syllabification` | Ignore syllable marks inside words, omit output apostrophes, and preserve the original word and line spacing. Sentence punctuation and compound hyphens are retained. |
 | `geminate_diphthong_glides=True` / `--geminate-diphthong-glides` | A single unmarked intervocalic /j w/ gets both the coda and the onset spelling. A closing glide can also be copied before a following vowel. |
 
-With strict input, /diuf/ and /di.uf/ both yield `dị'úff`, /djuf/ and [di̯uf] yield `dyúff`, and /diwf/ and [diu̯f] yield `dịўff` (lowercase examples). Without output syllable markers, strict /diuf/ gives `dịúff`. Without strict input, removing the dot from /di.uf/ lets ordinary diphthong repair give `dịўff`.
+With strict input, /diuf/ and /di.uf/ both yield `dí'úff`, /djuf/ and [di̯uf] yield `dyúff`, and /diwf/ and [diu̯f] yield `díўff` (lowercase examples). Without output syllable markers, strict /diuf/ gives `díúff`. Without strict input, removing the dot from /di.uf/ lets ordinary diphthong repair give `díўff`.
 
-In lowercase output without syllable markers, /af al afa ala/ gives `αff αll αffα αllα`. Each `ff` or `ll` spells one coda or intervocalic phoneme. Word-initial /fa la/ gives `fα lα`. This mode skips checked-vowel resyllabification and universal consonant gemination. With glide copying enabled and line capitalization disabled, /eje ewe/ gives `ɛйyɛ ɛўwɛ`, and /aj a/ gives `αй yα` with its original space. Punctuation and line breaks block cross-word copying.
+In lowercase output without syllable markers, /af al afa ala/ gives `αff αll αffα αllα`. Each `ff` or `ll` spells one coda or intervocalic phoneme. Word-initial /fa la/ gives `fα lα`. This mode skips checked-vowel resyllabification and universal consonant gemination. With glide copying enabled and line capitalization disabled, /eje ewe/ gives `éйyé éўwé`, and /aj a/ gives `αй yα` with its original space. Punctuation and line breaks block cross-word copying.
 
 ## Default syllable boundary rule
 
@@ -361,7 +364,7 @@ This applies whether the IPA already marks syllables or not.
 |---|---|
 | /faː.dər/ | `Fả'dăρ` at line start, otherwise `fả'dăρ` |
 | /rɔː.tə/ | `Ρɔɔ'tă` at line start, otherwise `ρɔɔ'tă` |
-| /dʒeː.nə.ra.li/ | `Џė'nă'ρα'lị` at line start, otherwise `џė'nă'ρα'lị` |
+| /dʒeː.nə.ra.li/ | `Ҷė'nă'ρα'lí` at line start, otherwise `ҷė'nă'ρα'lí` |
 
 The apostrophe is used for **syllable structure control**, not stress marking. Explicit IPA syllable marks are `.`, `·`, and `|`; IPA undertie `‿` is ignored as a delimiter and does not create a syllable boundary.
 
@@ -415,8 +418,8 @@ With syllable markers enabled, cross-word copying joins the affected words with 
 
 | IPA | Default output | With `GEMINATE_DIPHTHONG_GLIDES = True` |
 |---|---|---|
-| /eje/ | `Ɛ'yɛ` | `Ɛй'yɛ` |
-| /e.je/ | `Ɛ'yɛ` | `Ɛ'yɛ` |
+| /eje/ | `É'yé` | `Éй'yé` |
+| /e.je/ | `É'yé` | `É'yé` |
 | /aj a/ | `Αй α` | `Αй'yα` |
 | /aw a/ | `Αў α` | `Αў'wα` |
 | /aɪə/, /aɪ̯ə/ | `Αй'ă` | `Αй'yă` |
@@ -478,7 +481,7 @@ Syllable-initial /kn/ and /gn/ use `κν` and `гн`. Elsewhere /k g n/ use `k g
 
 | IPA | Neo-CMEPA 4.0 alpha |
 |---|---|
-| /knixt/ | `Κνịkht` at line start, otherwise `κνịkht` |
+| /knixt/ | `Κνíkht` at line start, otherwise `κνíkht` |
 | /gnat/ | `Гнαt` at line start, otherwise `гнαt` |
 | /ka na/ | `Kα nα` at line start, otherwise `kα nα` |
 
@@ -517,8 +520,8 @@ These are explicitly recognized in both tied and untied forms.
 | IPA input | Neo-CMEPA 4.0 alpha |
 |---|---|
 | `tʃ`, `t͡ʃ`, `t͜ʃ`, `ʧ` | `č` |
-| `dʒ`, `d͡ʒ`, `d͜ʒ`, `ʤ` | `џ` |
-| `t͡s`, `t͜s`, `ʦ` | `tς` at word end, `tσ` elsewhere |
+| `dʒ`, `d͡ʒ`, `d͜ʒ`, `ʤ` | `ҷ` |
+| `ts`, `t͡s`, `t͜s`, `ʦ` | `ц` |
 | `d͡z`, `d͜z`, `ʣ` | `dz` |
 
 ---
@@ -650,7 +653,7 @@ If a bizarre grapheme performs better, it is preferred.
 ## Example Neo-CMEPA 4.0 alpha output
 
 ```text
-Σwɛt σɔң fαll αll κνịkht гнαt hwėll wɔɔρd ρɛɛd ρɔɔ'tă fả'dăρ θαңk yα αй αў ժα
+Σwɛt σɔң fαll αll κνíkht гнαt hwėll wɔɔρd ρɛɛd ρɔɔ'tă fả'dăρ θαңk yα αй αў ժα
 ```
 
 This example is regression-tested against the alpha converter with all optional
