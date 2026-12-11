@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.0 alpha
+
+Experimental branch `v4.0-alpha` descends from 3.0.6. Package version `4.0.0a1`.
+
+- Use `ґ ɠ ş ժ վ` for /ɡ ɣ ʃ ʒ v/. Spell /s/ with Greek `σ` across onsets, clusters and codas. Line-initial capitalization gives `Σ`. The /t͡s/ affricate uses `tσ`.
+- Give the trill /r/ and taps /ɾ ɽ/ Armenian reh `ր`. The approximants /ɹ ɻ/ use Latin `r`, and uvular /ʀ ʁ/ use Cyrillic `р`.
+- Use `áá ȇ į óó ū әә ɔɔ ɛɛ` for /aː eː iː oː uː æː ɔː ɛː/ respectively.
+- Use `у́ ӳ œu ը ẁ` for short /u y œ ə ʊ/ respectively. Syllabic /u/ takes Cyrillic у with combining acute, while /y/ takes Cyrillic ӳ with double acute.
+
 ## 3.0.6
 
 - Use Cyrillic а for short /a/, Greek α for /ä/, Latin ɪ for the KIT bin and Latin ɛ for the DRESS bin. Short /ɐ/ joins /ʌ ə/ at ă. Explicit long vowels retain their previous outputs.

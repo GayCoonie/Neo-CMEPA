@@ -1,4 +1,4 @@
-"""Neo-CMEPA 3.0 converter from standard IPA.
+"""Neo-CMEPA 4.0 alpha converter from standard IPA.
 
 A deliberately nonstandard IPA-to-control-orthography converter tuned for
 stable sung output in generative singing systems.
@@ -9,7 +9,7 @@ import unicodedata
 
 
 class NeoCMEPAConverter:
-    VERSION = '3.0.6'
+    VERSION = '4.0.0a1'
     IPA_DELIMS = {'/', '[', ']', '⟨', '⟩', '‿'}
     STRESS_MARKS = {'ˈ', 'ˌ', '‖', '¦', 'ʼ'}
     SYL_MARKS = {'.', '·', '|'}
@@ -84,41 +84,41 @@ class NeoCMEPAConverter:
     # Same-syllable fallback is deliberately graphic and conservative: only
     # ordinary Latin output letters are doubled in the coda syllable. Contextual
     # Neo-CMEPA codas that already render as doubled/non-Latin forms, such as
-    # coda f -> ff, coda l -> ll, coda s -> ß, and r -> р, are not given extra
+    # coda f -> ff, coda l -> ll, s -> σ, and r -> ր, are not given extra
     # fallback spelling. Same-syllable k becomes ck, not kk.
     SAME_SYLLABLE_LATIN_GEMINATION_PREFIX = {
-        'p': 'p', 'b': 'b', 't': 't', 'd': 'd', 'k': 'c', 'g': 'g',
+        'p': 'p', 'b': 'b', 't': 't', 'd': 'd', 'k': 'c',
         'm': 'm', 'n': 'n', 'ɲ': 'n', 'ɳ': 'n',
-        's': 'ß', 'z': 'z', 'ʒ': 'ž'
+        'z': 'z'
     }
 
     EXACT_CONSONANTS = {
-        'p': 'p', 'b': 'b', 't': 't', 'd': 'd', 'k': 'k', 'g': 'g',
-        'f': 'f', 'v': 'v', 'm': 'm', 'n': 'n', 'ŋ': 'ң', 'l': 'l', 'r': 'р', 'ɹ': 'r', 'ɻ': 'r',
-        'w': 'w', 'ʍ': 'hw', 'j': 'y', 'z': 'z', 'h': 'h',
-        'θ': 'θ', 'ð': 'δ', 'ʃ': 'ш', 'ʒ': 'ž',
+        'p': 'p', 'b': 'b', 't': 't', 'd': 'd', 'k': 'k', 'g': 'ґ',
+        'f': 'f', 'v': 'վ', 'm': 'm', 'n': 'n', 'ŋ': 'ң', 'l': 'l', 'r': 'ր', 'ɹ': 'r', 'ɻ': 'r',
+        'w': 'w', 'ʍ': 'hw', 'j': 'y', 's': 'σ', 'z': 'z', 'h': 'h',
+        'θ': 'θ', 'ð': 'δ', 'ʃ': 'ş', 'ʒ': 'ժ',
         't͡ʃ': 'ч', 'tʃ': 'ч', 'ʧ': 'ч',
         'd͡ʒ': 'џ', 'dʒ': 'џ', 'ʤ': 'џ',
-        'x': 'kh', 'ç': 'χ', 'ɣ': 'γ', 'ɬ': 'лх'
+        'x': 'kh', 'ç': 'χ', 'ɣ': 'ɠ', 'ɬ': 'лх'
     }
 
     APPROX_CONSONANTS = {
         'c': ('k', "Approximated IPA 'c' to 'k'."),
         'q': ('k', "Approximated IPA 'q' to 'k'."),
-        'ɢ': ('g', "Approximated uvular stop 'ɢ' to 'g'."),
+        'ɢ': ('ґ', "Approximated uvular stop 'ɢ' to 'ґ'."),
         'ʈ': ('t', "Approximated retroflex stop 'ʈ' to 't'."),
         'ɖ': ('d', "Approximated retroflex stop 'ɖ' to 'd'."),
-        'ɟ': ('g', "Approximated palatal stop 'ɟ' to 'g'."),
-        'ɡ': ('g', "Normalized IPA 'ɡ' to 'g'."),
+        'ɟ': ('ґ', "Approximated palatal stop 'ɟ' to 'ґ'."),
+        'ɡ': ('ґ', "Mapped IPA 'ɡ' to 'ґ'."),
         'χ': ('kh', "Approximated uvular fricative 'χ' to 'kh'."),
         'ħ': ('kh', "Approximated pharyngeal fricative 'ħ' to 'kh'."),
         'ʜ': ('kh', "Approximated voiceless epiglottal/fricative-like 'ʜ' to 'kh'."),
         'ɧ': ('kh', "Approximated 'ɧ' to 'kh'."),
-        'ʂ': ('ш', "Approximated voiceless retroflex fricative 'ʂ' to 'ш'."),
-        'ɕ': ('ш', "Approximated voiceless alveolo-palatal fricative 'ɕ' to 'ш'."),
-        'ʐ': ('ž', "Approximated voiced retroflex fricative 'ʐ' to 'ž'."),
-        'ʑ': ('ž', "Approximated voiced alveolo-palatal fricative 'ʑ' to 'ž'."),
-        't͡s': ('ts', "Rendered affricate 't͡s' as digraph 'ts'."),
+        'ʂ': ('ş', "Approximated voiceless retroflex fricative 'ʂ' to 'ş'."),
+        'ɕ': ('ş', "Approximated voiceless alveolo-palatal fricative 'ɕ' to 'ş'."),
+        'ʐ': ('ժ', "Approximated voiced retroflex fricative 'ʐ' to 'ժ'."),
+        'ʑ': ('ժ', "Approximated voiced alveolo-palatal fricative 'ʑ' to 'ժ'."),
+        't͡s': ('tσ', "Rendered affricate 't͡s' as digraph 'tσ'."),
         'd͡z': ('dz', "Rendered affricate 'd͡z' as digraph 'dz'."),
         'β': ('β', "Mapped IPA bilabial fricative 'β' to Neo-CMEPA voiced fricative beta 'β'."),
         'ɸ': ('f', "Approximated bilabial fricative 'ɸ' to contextual Neo-CMEPA /f/."),
@@ -128,8 +128,8 @@ class NeoCMEPAConverter:
         'ʔ': ('h', "Approximated glottal stop 'ʔ' to 'h'."),
         'ɲ': ('n', "Approximated palatal nasal 'ɲ' to 'n'."),
         'ɳ': ('n', "Approximated retroflex nasal 'ɳ' to 'n'."),
-        'ɾ': ('р', "Approximated flap 'ɾ' to Cyrillic 'р'."),
-        'ɽ': ('р', "Approximated retroflex flap 'ɽ' to Cyrillic 'р'."),
+        'ɾ': ('ր', "Approximated flap 'ɾ' to Armenian 'ր'."),
+        'ɽ': ('ր', "Approximated retroflex flap 'ɽ' to Armenian 'ր'."),
         'ʀ': ('р', "Approximated uvular trill 'ʀ' to Cyrillic 'р'."),
         'ʁ': ('р', "Approximated uvular fricative 'ʁ' to Cyrillic 'р'."),
         'ɮ': ('z', "Approximated voiced lateral fricative 'ɮ' to 'z'."),
@@ -139,9 +139,9 @@ class NeoCMEPAConverter:
         'ɭ': ('l', "Approximated retroflex lateral 'ɭ' to contextual Neo-CMEPA /l/."),
         'ɓ': ('b', "Approximated implosive 'ɓ' to 'b'."),
         'ɗ': ('d', "Approximated implosive 'ɗ' to 'd'."),
-        'ʄ': ('g', "Approximated implosive 'ʄ' to 'g'."),
-        'ɠ': ('g', "Approximated implosive 'ɠ' to 'g'."),
-        'ʛ': ('g', "Approximated implosive 'ʛ' to 'g'.")
+        'ʄ': ('ґ', "Approximated implosive 'ʄ' to 'ґ'."),
+        'ɠ': ('ґ', "Approximated implosive 'ɠ' to 'ґ'."),
+        'ʛ': ('ґ', "Approximated implosive 'ʛ' to 'ґ'.")
     }
 
     def __init__(self):
@@ -636,9 +636,12 @@ class NeoCMEPAConverter:
         if tok == '':
             return []
 
+        if tok in {'t͡s', 'd͡z', 't͡ʃ', 'd͡ʒ'}:
+            return [tok]
+
         if tok in {'ɚ', 'ɝ'}:
-            self.note("R-colored schwa was rendered as 'ə' + 'r'.")
-            return ['ə', 'r']
+            self.note("R-colored schwa was rendered as 'ə' + the rhotic approximant 'ɹ'.")
+            return ['ə', 'ɹ']
 
         # Read the voicing mark before generic diacritic stripping. Keep the
         # other marks for normal processing (e.g. syllabic or labialized l̥).
@@ -964,9 +967,7 @@ class NeoCMEPAConverter:
                 i += 2
                 continue
 
-            if tok == 's':
-                text = self.map_s_context(syll, i)
-            elif tok == 'f':
+            if tok == 'f':
                 text = 'ff' if intervocalic_onset else self.map_f_context(syll, i)
             elif tok == 'ɸ':
                 self.note("Approximated bilabial fricative 'ɸ' to contextual Neo-CMEPA /f/.")
@@ -994,15 +995,6 @@ class NeoCMEPAConverter:
             and syll[0]['token'] == first and syll[1]['token'] == 'n'
             and not syll[0].get('vowel') and not syll[1].get('vowel')
         )
-
-    def map_s_context(self, syll, idx):
-        if idx == 0:
-            if idx + 1 < len(syll):
-                if syll[idx + 1]['vowel']:
-                    return 'σ'
-                return 'с'
-            return 'σ'
-        return 'ß'
 
     def is_coda_context(self, syll, idx):
         # A consonant is treated as coda when it follows a nucleus and no later
@@ -1069,30 +1061,30 @@ class NeoCMEPAConverter:
     def map_vowel(self, base, long=False):
         """Map IPA vowels into the deliberately small Neo-CMEPA vowel bins.
 
-        Short open vowels preserve four distinct unrounded qualities. Explicit
-        length retains the established long-vowel bins.
+        Length and quality are selected from the IPA input. Some formerly
+        shared spellings split only for the specific vowel under audition.
         """
         if base == 'ə':
             if long:
-                self.note("Long schwa was reduced to short schwa 'ă'.")
-            return 'ă'
+                self.note("Long schwa was reduced to short schwa 'ը'.")
+            return 'ը'
 
         if base == 'ʌ':
             return 'ă'
 
         if base in {'ɘ', 'ɜ', 'ɞ'}:
-            self.note(f"Approximated central vowel {base!r} to schwa 'ă'.")
-            return 'ă'
+            self.note(f"Approximated central vowel {base!r} to schwa 'ը'.")
+            return 'ը'
 
         if base == 'ɶ':
             self.note("Approximated open front rounded /ɶ/ to the /œ/ bin.")
             base = 'œ'
         if base in {'ø', 'œ'}:
-            return 'ő' if long else 'ö'
+            return 'ő' if long else {'ø': 'ö', 'œ': 'œu'}[base]
         if base in {'y', 'ʏ'}:
-            return 'ű' if long else 'ü'
+            return 'ű' if long else {'y': 'ӳ', 'ʏ': 'ü'}[base]
         if base == 'æ':
-            return 'αι' if long else 'ә'
+            return 'әә' if long else 'ә'
 
         if base in {'ɤ', 'ɯ'}:
             if long:
@@ -1101,24 +1093,26 @@ class NeoCMEPAConverter:
 
         if base in {'a', 'ä', 'ɑ', 'ɐ'}:
             if long:
-                if base != 'a':
-                    self.note(f"Approximated long vowel {base!r} to Neo-CMEPA long open /aː/.")
+                if base == 'a':
+                    return 'áá'
+                self.note(f"Used the long open-vowel fallback 'á' for {base!r}.")
                 return 'á'
             if base == 'ɐ':
-                self.note("Approximated near-open central /ɐ/ to the STRUT/schwa spelling ă.")
+                self.note("Approximated near-open central /ɐ/ to the STRUT spelling ă.")
             return {'a': 'а', 'ä': 'α', 'ɐ': 'ă', 'ɑ': 'ա'}[base]
 
         if base in {'e', 'ɛ'}:
             if long:
-                return 'é' if base == 'e' else 'αι'
+                return 'ȇ' if base == 'e' else 'ɛɛ'
             if base != 'ɛ':
                 self.note(f"Approximated vowel {base!r} to Neo-CMEPA short /ɛ/.")
             return 'ɛ'
 
         if base in {'i', 'ɪ', 'ɨ'}:
             if long:
-                if base != 'i':
-                    self.note(f"Approximated long vowel {base!r} to Neo-CMEPA long close /iː/.")
+                if base == 'i':
+                    return 'į'
+                self.note(f"Used the long close-vowel fallback 'í' for {base!r}.")
                 return 'í'
             if base != 'ɪ':
                 self.note(f"Approximated vowel {base!r} to Neo-CMEPA short /ɪ/.")
@@ -1126,27 +1120,24 @@ class NeoCMEPAConverter:
 
         if base in {'o', 'ɔ', 'ɵ', 'ɒ'}:
             if long:
-                if base in {'o', 'ɵ'}:
-                    if base != 'o':
-                        self.note(f"Approximated long vowel {base!r} to Neo-CMEPA long close /oː/.")
-                    return 'ó'
-                if base != 'ɔ':
-                    self.note(f"Approximated long vowel {base!r} to Neo-CMEPA long open /ɔː/.")
-                return 'ò'
+                if base in {'ɵ', 'ɒ'}:
+                    self.note(f"Used the established long rounded-vowel fallback for {base!r}.")
+                return {'o': 'óó', 'ɔ': 'ɔɔ', 'ɵ': 'ó', 'ɒ': 'ò'}[base]
             if base != 'ɔ':
                 self.note(f"Approximated vowel {base!r} to Neo-CMEPA short /ɔ/.")
             return 'ɔ'
 
         if base in {'u', 'ʊ', 'ʉ'}:
             if long:
-                if base != 'u':
-                    self.note(f"Approximated long vowel {base!r} to Neo-CMEPA long close /uː/.")
+                if base == 'u':
+                    return 'ū'
+                self.note(f"Used the long rounded-vowel fallback 'ú' for {base!r}.")
                 return 'ú'
             if base == 'u':
-                return 'у'
+                return 'у́'
             if base != 'ʊ':
                 self.note(f"Approximated vowel {base!r} to Neo-CMEPA short /ʊ/.")
-            return 'ұ'
+            return 'ẁ'
 
         self.note(f"Unhandled vowel {base!r} was marked explicitly.")
         return f'⟦{base}⟧'
