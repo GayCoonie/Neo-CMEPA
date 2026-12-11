@@ -9,7 +9,7 @@ import unicodedata
 
 
 class NeoCMEPAConverter:
-    VERSION = '4.0.0a4'
+    VERSION = '3.5.0'
     IPA_DELIMS = {'/', '[', ']', '⟨', '⟩', '‿'}
     STRESS_MARKS = {'ˈ', 'ˌ', '‖', '¦', 'ʼ'}
     SYL_MARKS = {'.', '·', '|'}

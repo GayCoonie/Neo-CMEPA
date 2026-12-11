@@ -1,4 +1,4 @@
-# Neo-CMEPA 4.0 alpha 4
+# Neo-CMEPA 3.5
 
 **Licensing:** Owner-controlled code is **Expat (MIT) OR Apache-2.0** (`MIT OR Apache-2.0`): choose [Expat](LICENSE) or [Apache-2.0](LICENSE-APACHE). Original non-code is [CC BY 4.0](LICENSE-CC-BY-4.0). [Scope and prior grants](LICENSING.md) and [third-party exceptions](THIRD_PARTY_NOTICES.md) apply; these files do not relicense dependencies.
 
@@ -16,7 +16,7 @@ As a result, Neo-CMEPA is:
 - **empirically tuned**
 - and often **orthographically cursed**
 
-Version 4.0 alpha 4 (`4.0.0a4`) includes the spellings selected in the Hob and Lowrie singing trial. The same mappings ship in the stable 3.5 converter on `main`. [Open stable 3.5 in Colab](https://colab.research.google.com/github/GayCoonie/Neo-CMEPA/blob/main/neo_cmepa_from_ipa.ipynb) · [Open the 4.0 alpha notebook in Colab](https://colab.research.google.com/github/GayCoonie/Neo-CMEPA/blob/v4.0-alpha/neo_cmepa_from_ipa.ipynb) · [Stable 3.0.6 baseline](https://github.com/GayCoonie/Neo-CMEPA/tree/56ddbbb55a760221415a5789719cb21be8ddb7ea)
+Version 3.5 (package `3.5.0`) is the stable converter on `main`. It incorporates the spellings selected in the Hob and Lowrie singing trial. [Open 3.5 in Colab](https://colab.research.google.com/github/GayCoonie/Neo-CMEPA/blob/main/neo_cmepa_from_ipa.ipynb) · [Experimental 4.0 branch](https://github.com/GayCoonie/Neo-CMEPA/tree/v4.0-alpha) · [Previous stable 3.0.6](https://github.com/GayCoonie/Neo-CMEPA/tree/56ddbbb55a760221415a5789719cb21be8ddb7ea)
 
 ---
 
@@ -41,11 +41,11 @@ Neo-CMEPA prioritizes:
 
 ---
 
-## The 4.0 alpha 4 mappings
+## The 3.5 mappings
 
 The tables show lowercase spellings. By default, the first alphabetic character of each converted line takes its Unicode uppercase form. This gives Greek `Α` for /a ä/, `Σ` for line-initial /s/ even when it stands alone, and Latin `Ị` and `Ɛ` for /ɪ/ and /ɛ/. Use `--no-capitalize-lines` for lowercase output.
 
-| Consonant | 3.0.6 | 4.0 alpha 4 |
+| Consonant | 3.0.6 | 3.5 |
 |---|---|---|
 | /ɡ/ | `g` | `g` |
 | /ɣ/ | `γ` | `ɠ` |
@@ -60,7 +60,7 @@ The tables show lowercase spellings. By default, the first alphabetic character 
 | /z/ | `z` | `z` |
 | /j/ | `y` or `й` | onset `y`, coda `й` |
 
-| Vowel | 3.0.6 | 4.0 alpha 4 |
+| Vowel | 3.0.6 | 3.5 |
 |---|---|---|
 | /a/ | `а` | `α` |
 | /ɪ ɪ̈/ | `ɪ` | `ị` |
@@ -123,7 +123,7 @@ The trills /r ʀ/, taps /ɾ ɽ/ and uvular fricative /ʁ/ use Greek rho `ρ` (U+
 
 ### Core consonants
 
-| IPA | Neo-CMEPA 4.0 alpha |
+| IPA | Neo-CMEPA 3.5 |
 |---|---|
 | /p/ | `p` |
 | /b/ | `b` |
@@ -152,7 +152,7 @@ The trills /r ʀ/, taps /ɾ ɽ/ and uvular fricative /ʁ/ use Greek rho `ρ` (U+
 
 ### Special consonants
 
-| IPA | Neo-CMEPA 4.0 alpha | Notes |
+| IPA | Neo-CMEPA 3.5 | Notes |
 |---|---|---|
 | /θ/ | `θ` | chosen for output behavior, not aesthetics |
 | /ð/ | `δ` | stable voiced dental |
@@ -192,7 +192,7 @@ The choice follows the output word boundary. With default settings /as a/ gives 
 
 ## The F-Coda Rule
 
-Neo-CMEPA 4.0 alpha doubles **/f/** in syllable coda and word coda position.
+Neo-CMEPA 3.5 doubles **/f/** in syllable coda and word coda position.
 
 ### Rule
 
@@ -214,7 +214,7 @@ The same positional behavior is used when /ɸ/ is approximated into Neo-CMEPA /f
 
 ## The Middle-English Dark-L Heuristic
 
-Neo-CMEPA 4.0 alpha assumes Middle-English-oriented material. Because AI-generated IPA is often sloppy about dark l, the converter infers dark-l behavior from syllable position instead of waiting for explicit /ɫ/.
+Neo-CMEPA 3.5 assumes Middle-English-oriented material. Because AI-generated IPA is often sloppy about dark l, the converter infers dark-l behavior from syllable position instead of waiting for explicit /ɫ/.
 
 ### Rule
 
@@ -311,7 +311,7 @@ Diphthongs are written compositionally according to the mapped vowel symbol plus
 
 Examples in lowercase:
 
-| IPA | Neo-CMEPA 4.0 alpha |
+| IPA | Neo-CMEPA 3.5 |
 |---|---|
 | /aɪ/ | `αй` |
 | /aʊ/ | `αў` |
@@ -371,7 +371,7 @@ The apostrophe is used for **syllable structure control**, not stress marking. E
 
 By default, the converter uses a standard Maximum Onset Principle style analysis when IPA syllable marks are absent.
 
-Neo-CMEPA 4.0 alpha provides an optional setting:
+Neo-CMEPA 3.5 provides an optional setting:
 
 ```python
 RESYLLABIFY_OUTPUT = True
@@ -400,7 +400,7 @@ The cross-word version removes the space only when a phoneme actually moves acro
 
 ## Optional Diphthong-Glide Gemination
 
-Neo-CMEPA 4.0 alpha provides a separate optional setting:
+Neo-CMEPA 3.5 provides a separate optional setting:
 
 ```python
 GEMINATE_DIPHTHONG_GLIDES = True
@@ -429,7 +429,7 @@ This option can be used independently or together with resyllabification.
 
 ## Optional Universal Gemination
 
-Neo-CMEPA 4.0 alpha provides a third optional setting:
+Neo-CMEPA 3.5 provides a third optional setting:
 
 ```python
 UNIVERSAL_GEMINATION = True
@@ -476,7 +476,7 @@ Syllable-initial /kn/ and /gn/ use `κν` and `гн`. Elsewhere /k g n/ use `k g
 
 ### Examples
 
-| IPA | Neo-CMEPA 4.0 alpha |
+| IPA | Neo-CMEPA 3.5 |
 |---|---|
 | /knixt/ | `Κνịkht` at line start, otherwise `κνịkht` |
 | /gnat/ | `Гнαt` at line start, otherwise `гнαt` |
@@ -514,7 +514,7 @@ The converter will:
 
 These are explicitly recognized in both tied and untied forms.
 
-| IPA input | Neo-CMEPA 4.0 alpha |
+| IPA input | Neo-CMEPA 3.5 |
 |---|---|
 | `tʃ`, `t͡ʃ`, `t͜ʃ`, `ʧ` | `č` |
 | `dʒ`, `d͡ʒ`, `d͜ʒ`, `ʤ` | `џ` |
@@ -525,7 +525,7 @@ These are explicitly recognized in both tied and untied forms.
 
 # Approximation Policy
 
-Neo-CMEPA 4.0 alpha is intentionally forgiving.
+Neo-CMEPA 3.5 is intentionally forgiving.
 
 If the IPA contains symbols that are not directly represented in the core Neo-CMEPA inventory, the converter approximates them to the nearest supported value whenever possible.
 
@@ -647,13 +647,13 @@ If a bizarre grapheme performs better, it is preferred.
 /swɛt sɔŋ fal al knixt gnat ʍeːl wɔːrd rɛːd rɔːtə faːdər θaŋk ja aɪ aʊ ʒa/
 ```
 
-## Example Neo-CMEPA 4.0 alpha output
+## Example Neo-CMEPA 3.5 output
 
 ```text
 Σwɛt σɔң fαll αll κνịkht гнαt hwėll wɔɔρd ρɛɛd ρɔɔ'tă fả'dăρ θαңk yα αй αў ժα
 ```
 
-This example is regression-tested against the alpha converter with all optional
+This example is regression-tested against the 3.5 converter with all optional
 structural repairs disabled.
 
 ---
@@ -666,7 +666,7 @@ The converter now has an importable package and a small command-line interface.
 It has no runtime dependencies beyond Python 3.9 or newer.
 
 ```bash
-python -m pip install "git+https://github.com/GayCoonie/Neo-CMEPA.git@v4.0-alpha"
+python -m pip install "git+https://github.com/GayCoonie/Neo-CMEPA.git@main"
 printf '/swɛt sɔŋ/' | neo-cmepa
 ```
 
@@ -679,7 +679,7 @@ converter = NeoCMEPAConverter()
 text, notes = converter.convert_text('/swɛt sɔŋ/')
 ```
 
-From a local checkout of `v4.0-alpha`, install with `python -m pip install -e .`. Run the regression suite with
+From a local checkout of `main`, install with `python -m pip install -e .`. Run the regression suite with
 
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests -v
@@ -687,11 +687,11 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 
 ## Colab notebook
 
-Open the alpha notebook, paste IPA into the input cell and run all cells. [Launch in Colab](https://colab.research.google.com/github/GayCoonie/Neo-CMEPA/blob/v4.0-alpha/neo_cmepa_from_ipa.ipynb)
+Open the stable notebook, paste IPA into the input cell and run all cells. [Launch in Colab](https://colab.research.google.com/github/GayCoonie/Neo-CMEPA/blob/main/neo_cmepa_from_ipa.ipynb)
 
 The notebook will:
 
-1. convert the input into Neo-CMEPA 4.0 alpha
+1. convert the input into Neo-CMEPA 3.5
 2. capitalize the first word of every output line
 3. print the result
 4. save the result to `neo_cmepa_output.txt`
@@ -717,7 +717,7 @@ CAPITALIZE_LINES = True
 
 # Scope
 
-Neo-CMEPA 4.0 alpha is primarily tuned for:
+Neo-CMEPA 3.5 is primarily tuned for:
 
 - Middle English-oriented pronunciation work
 - lyric preparation for TTS / singing models
@@ -739,7 +739,7 @@ Everything else is secondary.
 
 # Repository layout
 
-- `src/neo_cmepa/` — 4.0 alpha converter and CLI
+- `src/neo_cmepa/` — 3.5 converter and CLI
 - `tests/` — executable behavior contract
 - `neo_cmepa_from_ipa.ipynb` — current standalone Colab workflow at the
   repository root for compatibility with the original public release
