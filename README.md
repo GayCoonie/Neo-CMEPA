@@ -1,4 +1,4 @@
-# Neo-CMEPA 4.0 alpha
+# Neo-CMEPA 4.0 alpha 2
 
 **Licensing:** Owner-controlled code is **Expat (MIT) OR Apache-2.0** (`MIT OR Apache-2.0`): choose [Expat](LICENSE) or [Apache-2.0](LICENSE-APACHE). Original non-code is [CC BY 4.0](LICENSE-CC-BY-4.0). [Scope and prior grants](LICENSING.md) and [third-party exceptions](THIRD_PARTY_NOTICES.md) apply; these files do not relicense dependencies.
 
@@ -16,7 +16,7 @@ As a result, Neo-CMEPA is:
 - **empirically tuned**
 - and often **orthographically cursed**
 
-This branch contains a speculative IPA converter for sung trials. It starts from Neo-CMEPA 3.0.6. [Open the 4.0 alpha notebook in Colab](https://colab.research.google.com/github/GayCoonie/Neo-CMEPA/blob/v4.0-alpha/neo_cmepa_from_ipa.ipynb) · [Stable 3.0.6 baseline](https://github.com/GayCoonie/Neo-CMEPA/tree/56ddbbb55a760221415a5789719cb21be8ddb7ea)
+This branch contains the speculative IPA converter for sung trials. The current version is 4.0 alpha 2 (`4.0.0a2`). It starts from Neo-CMEPA 3.0.6. [Open the 4.0 alpha notebook in Colab](https://colab.research.google.com/github/GayCoonie/Neo-CMEPA/blob/v4.0-alpha/neo_cmepa_from_ipa.ipynb) · [Stable 3.0.6 baseline](https://github.com/GayCoonie/Neo-CMEPA/tree/56ddbbb55a760221415a5789719cb21be8ddb7ea)
 
 ---
 
@@ -41,11 +41,11 @@ Neo-CMEPA prioritizes:
 
 ---
 
-## The 4.0 alpha trial
+## The 4.0 alpha 2 trial
 
-These spellings are candidates for listening tests. The tables use lowercase output. At the start of a line the converter capitalizes the first letter by default, with the existing exceptions for α, ɪ and ɛ. Use `--no-capitalize-lines` to compare lowercase graphemes directly.
+These spellings are candidates for listening tests. The tables use lowercase output. At the start of a line the converter capitalizes the first letter by default, preserving lowercase α and ɪ. Line-initial ɛ capitalizes to Ɛ, including Ɛɛ for /ɛː/. Use `--no-capitalize-lines` to compare lowercase graphemes directly.
 
-| Consonant | 3.0.6 | 4.0 alpha |
+| Consonant | 3.0.6 | 4.0 alpha 2 |
 |---|---|---|
 | /ɡ/ | `g` | `ґ` |
 | /ɣ/ | `γ` | `ɠ` |
@@ -53,9 +53,10 @@ These spellings are candidates for listening tests. The tables use lowercase out
 | /ʒ/ | `ž` | `ժ` |
 | /v/ | `v` | `վ` |
 | /s/ | `σ`, `с`, `ß` | `ς` at word end, `σ` elsewhere |
-| /r ɾ ɽ/ | `р` | `ր` |
+| /r ɾ ɽ ʀ ʁ/ | `р` | `ρ` |
+| /j/ | `y` or `й` | `ј` |
 
-| Vowel | 3.0.6 | 4.0 alpha |
+| Vowel | 3.0.6 | 4.0 alpha 2 |
 |---|---|---|
 | /ə/ | `ă` | `ը` |
 | /œ/ | `ö` | `œu` |
@@ -64,14 +65,14 @@ These spellings are candidates for listening tests. The tables use lowercase out
 | /y/ | `ü` | `ӳ` |
 | /aː/ | `á` | `áá` |
 | /æː/ | `αι` | `әә` |
-| /eː/ | `é` | `ȇ` |
+| /eː/ | `é` | `é` |
 | /ɛː/ | `αι` | `ɛɛ` |
 | /iː/ | `í` | `į` |
 | /oː/ | `ó` | `óó` |
 | /ɔː/ | `ò` | `ɔɔ` |
 | /uː/ | `ú` | `ū` |
 
-For /oː/ the trial uses the explicitly selected second-ranked candidate `óó`. The two accented u-shaped spellings for /u/ and /y/ both start with a Cyrillic letter. The first is `у́` (U+0443 U+0301), the second is `ӳ` (U+04F3). Likewise, `әә` for /æː/ uses two Cyrillic schwas (U+04D9), and `ը` for /ə/ is Armenian et (U+0568).
+Alpha 2 restores acute `é` for /eː/ after the first alpha trial with `ȇ`. For /oː/ the trial uses the explicitly selected second-ranked candidate `óó`. The two accented u-shaped spellings for /u/ and /y/ both start with a Cyrillic letter. The first is `у́` (U+0443 U+0301), the second is `ӳ` (U+04F3). Likewise, `әә` for /æː/ uses two Cyrillic schwas (U+04D9), and `ը` for /ə/ is Armenian et (U+0568).
 
 The alpha keeps `hw` for /ʍ/, `ɛ` for short /ɛ/, `ч` for /tʃ/, `лх` for voiceless laterals and `κν` and `гн` for historical /kn/ and /gn/ onsets. A marked or inferred falling offglide stays with its nucleus when another vowel follows. Optional glide copying can supply an onset to the following syllable.
 
@@ -98,19 +99,15 @@ Retained from 2.7:
 
 Retained from 2.6:
 
-- **Consonantal yod is Latin `y`**, not Serbian Cyrillic `ј`.
-- **Yod remains split contextually**:
-  - syllable-coda / diphthongal yod -> `й`
-  - onset / consonantal yod -> `y`
-- **/w/ is split the same way as yod**:
+- **/w/ uses two positional spellings**:
   - syllable-coda / diphthongal w-glide -> Belarusian short-u `ў`
   - onset / consonantal w -> `w`
 - **Line capitalization** applies to the first alphabetic character, with the short-vowel exceptions above.
 - **Optional resyllabification** can bias syllable division away from open checked-vowel syllables rather than using only the Maximum Onset Principle. Short non-schwa repair can apply across adjacent words; long-monophthong repair is word-internal only.
-- **Optional diphthong-glide gemination** can copy final diphthongal `й` / `ў` into a following vowel-starting syllable as consonantal `y` / `w`.
+- **Optional diphthong-glide gemination** can copy final diphthongal `ј` / `ў` into a following vowel-starting syllable as consonantal `ј` / `w`.
 - When optional short-vowel cross-word movement, glide gemination, or cross-word universal gemination happens, the affected words are rendered as a **single prosodically joined word** with apostrophes and no space.
 
-The alveolar trill /r/ and taps /ɾ ɽ/ use Armenian reh `ր` (U+0580). The approximants /ɹ ɻ/ use Latin `r`. The uvulars /ʀ ʁ/ use Cyrillic `р`. The rhotic vowels /ɚ ɝ/ use schwa plus the approximant, `ըr`. See the fallback tables below for related consonants and vowels.
+The trills /r ʀ/, taps /ɾ ɽ/ and uvular fricative /ʁ/ use Greek rho `ρ` (U+03C1). The approximants /ɹ ɻ/ use Latin `r`, and explicitly marked [ʁ̞] keeps Cyrillic `р`. The rhotic vowels /ɚ ɝ/ use schwa plus the approximant, `ըr`. See the fallback tables below for related consonants and vowels.
 
 ---
 
@@ -138,12 +135,12 @@ The alveolar trill /r/ and taps /ɾ ɽ/ use Armenian reh `ր` (U+0580). The appr
 | /n/ | `n` |
 | /l/ onset | `l` |
 | /l/ coda / Middle-English dark-l heuristic | `ll` |
-| /r ɾ ɽ/ | `ր` |
+| /r ɾ ɽ ʀ ʁ/ | `ρ` |
 | /ɹ ɻ/ | `r` |
 | /w/ onset/consonantal | `w` |
 | /w/ coda/offglide | `ў` |
-| /j/ onset/consonantal | `y` |
-| /j/ coda/offglide | `й` |
+| /j/ onset/consonantal | `ј` |
+| /j/ coda/offglide | `ј` |
 | /z/ | `z` |
 | /h/ | `h` |
 
@@ -178,7 +175,7 @@ Use Greek final sigma `ς` (U+03C2) for /s/ at the end of an output word, includ
 | /sta/ | `Σtа` | `σtа` |
 | /as.ta/ | `Аσ'tа` | `аσ'tа` |
 | /as/ | `Аς` | `аς` |
-| /hɔrs/ | `Hɔրς` | `hɔրς` |
+| /hɔrs/ | `Hɔρς` | `hɔρς` |
 | /s/ | `ς` | `ς` |
 | /at͡s/ | `Аtς` | `аtς` |
 | /t͡sa/ | `Tσа` | `tσа` |
@@ -237,32 +234,30 @@ The converter deliberately avoids `ll` in syllable onset because that tends to p
 
 ## The Yod Rule
 
-Neo-CMEPA 4.0 alpha splits yod into two output symbols.
+Every yod uses Cyrillic je `ј` (U+0458), capitalized to `Ј` (U+0408) at line start.
 
 ### Rule
 
-- **Onset /j/** -> Latin `y`
-- **Palatalization-derived yod before a vowel** -> Latin `y`
-- **Coda /j/ and front offglides in falling diphthongs** -> Cyrillic short-i `й`
+An explicit /j/, a yod from palatalization, and a front offglide in a falling diphthong all use `ј`. When glide copying is enabled, both the original glide and its copy take `ј`.
 
 ### Examples
 
 | IPA | Output | Reason |
 |---|---|---|
-| /ja/ | `Yа` at line start, otherwise `yа` | onset yod |
-| /nja/ | `Nyа` at line start, otherwise `nyа` | consonantal yod before vowel |
-| /aj/ | `Ай` at line start, otherwise `ай` | coda yod |
-| /aɪ/ | `Ай` at line start, otherwise `ай` | repaired falling diphthong |
-| /ɔɪ/ | `Ɔй` at line start, otherwise `ɔй` | repaired falling diphthong |
-| /ajm/ | `Айm` at line start, otherwise `айm` | coda yod before final consonant |
+| /ja/ | `Ја` at line start, otherwise `ја` | onset yod |
+| /nja/ | `Nја` at line start, otherwise `nја` | consonantal yod before vowel |
+| /aj/ | `Ај` at line start, otherwise `ај` | coda yod |
+| /aɪ/ | `Ај` at line start, otherwise `ај` | repaired falling diphthong |
+| /ɔɪ/ | `Ɔј` at line start, otherwise `ɔј` | repaired falling diphthong |
+| /ajm/ | `Ајm` at line start, otherwise `ајm` | coda yod before final consonant |
 
-Nonsyllabic front vowels are first normalized to yod, then rendered according to syllable position.
+Nonsyllabic front vowels render as `ј` in onset and coda positions.
 
 ---
 
 ## The W-Glide Rule
 
-Neo-CMEPA 4.0 alpha treats /w/ like yod: consonantal onset /w/ and diphthongal /w/ offglide are deliberately separated.
+Neo-CMEPA uses `w` for a consonantal onset and `ў` for a diphthongal offglide.
 
 ### Rule
 
@@ -291,7 +286,7 @@ Each row shows the output for a syllabic vowel, with and without the IPA length 
 
 | IPA | Short | Long | IPA | Short | Long |
 |---|---|---|---|---|---|
-| /a/ | `а` | `áá` | /e/ | `ɛ` | `ȇ` |
+| /a/ | `а` | `áá` | /e/ | `ɛ` | `é` |
 | /ä/ | `α` | `á` | /ɛ/ | `ɛ` | `ɛɛ` |
 | /ɑ/ | `ա` | `á` | /i/ | `ɪ` | `į` |
 | /æ/ | `ә` | `әә` | /ɪ/ | `ɪ` | `í` |
@@ -312,13 +307,13 @@ Typical examples:
 
 | IPA | Neo-CMEPA 4.0 alpha |
 |---|---|
-| /aɪ/ | `ай` |
+| /aɪ/ | `ај` |
 | /aʊ/ | `аў` |
-| /ɔɪ/ | `ɔй` |
-| /aj/ | `ай` |
+| /ɔɪ/ | `ɔј` |
+| /aj/ | `ај` |
 | /aw/ | `аў` |
 
-Unmarked closing diphthongs in sloppy IPA are repaired only for high offglides. An offglide belongs to the preceding vowel through syllabification. For example, /aːɪə/ gives `ááй'ը` before line capitalization. Use /a.i/ for two separate vowel nuclei. Plain intervocalic /j w/ remain eligible onsets under default syllabification, as in /ajə/ → `а'yը` and /awə/ → `а'wը`. An explicit boundary fixes the intended side in /aj.ə/ versus /a.jə/.
+Unmarked closing diphthongs in sloppy IPA are repaired only for high offglides. An offglide belongs to the preceding vowel through syllabification. For example, /aːɪə/ gives `ááј'ը` before line capitalization. Use /a.i/ for two separate vowel nuclei. Plain intervocalic /j w/ remain eligible onsets under default syllabification, as in /ajə/ → `а'јը` and /awə/ → `а'wը`. An explicit boundary fixes the intended side in /aj.ə/ versus /a.jə/.
 
 ---
 
@@ -329,7 +324,7 @@ Unmarked closing diphthongs in sloppy IPA are repaired only for high offglides. 
 Paste section labels such as `[Verse 1]` and `[softly, with harmony]` on their own lines. The converter copies those lines exactly, including case, indentation, and punctuation. The rule applies across the whole input and works with every conversion mode.
 
 - If at most half of the **nonblank** lines are fully enclosed in square brackets, those lines pass through unchanged.
-- If more than half are bracketed, the converter reads the entire input as IPA. A single line such as `[aɪ]` therefore still converts to `Ай`.
+- If more than half are bracketed, the converter reads the entire input as IPA. A single line such as `[aɪ]` therefore still converts to `Ај`.
 - A label and lyrics on the same line, such as `[Verse] aɪ`, go through ordinary conversion.
 
 ## Input and output modes
@@ -342,9 +337,9 @@ The Python keywords and CLI flags below can be combined. All three options are o
 | `no_syllabification=True` / `--no-syllabification` | Ignore syllable marks inside words, omit output apostrophes, and preserve the original word and line spacing. Sentence punctuation and compound hyphens are retained. |
 | `geminate_diphthong_glides=True` / `--geminate-diphthong-glides` | A single unmarked intervocalic /j w/ gets both the coda and the onset spelling. A closing glide can also be copied before a following vowel. |
 
-With strict input, /diuf/ and /di.uf/ both yield `dɪ'у́ff`, /djuf/ and [di̯uf] yield `dyу́ff`, and /diwf/ and [diu̯f] yield `dɪўff` (lowercase examples). Without output syllable markers, strict /diuf/ gives `dɪу́ff`. Without strict input, removing the dot from /di.uf/ lets ordinary diphthong repair give `dɪўff`.
+With strict input, /diuf/ and /di.uf/ both yield `dɪ'у́ff`, /djuf/ and [di̯uf] yield `dју́ff`, and /diwf/ and [diu̯f] yield `dɪўff` (lowercase examples). Without output syllable markers, strict /diuf/ gives `dɪу́ff`. Without strict input, removing the dot from /di.uf/ lets ordinary diphthong repair give `dɪўff`.
 
-In output without syllable markers, /af al afa ala/ gives `аff аll аffа аllа`. Each `ff` or `ll` spells one coda or intervocalic phoneme. Word-initial /fa la/ gives `fа lа`. This mode skips checked-vowel resyllabification and universal consonant gemination. With glide copying enabled, /eje ewe/ gives `ɛйyɛ ɛўwɛ`, and /aj a/ gives `ай yа` with its original space. Punctuation and line breaks block cross-word copying.
+In output without syllable markers, /af al afa ala/ gives `аff аll аffа аllа`. Each `ff` or `ll` spells one coda or intervocalic phoneme. Word-initial /fa la/ gives `fа lа`. This mode skips checked-vowel resyllabification and universal consonant gemination. With glide copying enabled and line capitalization disabled, /eje ewe/ gives `ɛјјɛ ɛўwɛ`, and /aj a/ gives `ај ја` with its original space. Punctuation and line breaks block cross-word copying.
 
 ## Default syllable boundary rule
 
@@ -358,9 +353,9 @@ This applies whether the IPA already marks syllables or not.
 
 | IPA | Output |
 |---|---|
-| /faː.dər/ | `Fáá'dըր` at line start, otherwise `fáá'dըր` |
-| /rɔː.tə/ | `Րɔɔ'tը` at line start, otherwise `րɔɔ'tը` |
-| /dʒeː.nə.ra.li/ | `Џȇ'nը'րа'lɪ` at line start, otherwise `џȇ'nը'րа'lɪ` |
+| /faː.dər/ | `Fáá'dըρ` at line start, otherwise `fáá'dըρ` |
+| /rɔː.tə/ | `Ρɔɔ'tը` at line start, otherwise `ρɔɔ'tը` |
+| /dʒeː.nə.ra.li/ | `Џé'nը'ρа'lɪ` at line start, otherwise `џé'nը'ρа'lɪ` |
 
 The apostrophe is used for **syllable structure control**, not stress marking. Explicit IPA syllable marks are `.`, `·`, and `|`; IPA undertie `‿` is ignored as a delimiter and does not create a syllable boundary.
 
@@ -390,8 +385,8 @@ When a consonant moves across a word boundary, the two words are rendered as a s
 |---|---|---|
 | /ata/ | `А'tа` | `Аt'а` |
 | /a pa/ | `А pа` | `Аp'а` |
-| /faːdər/ | `Fáá'dըր` | `Fáád'ըր` |
-| /meː toː ðə/ | `Mȇ tóó δը` | `Mȇ tóó δը` |
+| /faːdər/ | `Fáá'dըρ` | `Fáád'ըρ` |
+| /meː toː ðə/ | `Mé tóó δը` | `Mé tóó δը` |
 
 The cross-word version removes the space only when a phoneme actually moves across the boundary. Long-vowel repair does not remove spaces across word boundaries.
 
@@ -407,20 +402,20 @@ GEMINATE_DIPHTHONG_GLIDES = True
 
 When enabled, if a syllable or word ends in a diphthongal yod or w-glide and the next syllable starts with a vowel, the converter copies a consonantal glide to the start of the next syllable:
 
-- final diphthongal `й` -> next onset `y`
+- final diphthongal `ј` -> next onset `ј`
 - final diphthongal `ў` -> next onset `w`
 
 With syllable markers enabled, cross-word copying joins the affected words with an apostrophe. Without syllable markers, the original whitespace stays in place.
 
 | IPA | Default output | With `GEMINATE_DIPHTHONG_GLIDES = True` |
 |---|---|---|
-| /eje/ | `ɛ'yɛ` | `ɛй'yɛ` |
-| /e.je/ | `ɛ'yɛ` | `ɛ'yɛ` |
-| /aj a/ | `Ай а` | `Ай'yа` |
+| /eje/ | `Ɛ'јɛ` | `Ɛј'јɛ` |
+| /e.je/ | `Ɛ'јɛ` | `Ɛ'јɛ` |
+| /aj a/ | `Ај а` | `Ај'ја` |
 | /aw a/ | `Аў а` | `Аў'wа` |
-| /aɪə/, /aɪ̯ə/ | `Ай'ը` | `Ай'yը` |
+| /aɪə/, /aɪ̯ə/ | `Ај'ը` | `Ај'јը` |
 | /aʊə/, /aʊ̯ə/ | `Аў'ը` | `Аў'wը` |
-| /aj.a/ | `Ай'а` | `Ай'yа` |
+| /aj.a/ | `Ај'а` | `Ај'ја` |
 
 This option can be used independently or together with resyllabification.
 
@@ -535,11 +530,10 @@ If the IPA contains symbols that are not directly represented in the core Neo-CM
 | IPA | Approximation |
 |---|---|
 | /ɹ ɻ/ | Latin `r` |
-| /r ɾ ɽ/ | Armenian `ր` |
-| /ʀ/ | Cyrillic `р` |
-| /ʁ/, including /ʁ̞/ | Cyrillic `р` fallback |
+| /r ɾ ɽ ʀ ʁ/ | Greek `ρ` |
+| /ʁ̞/ | Cyrillic `р` fallback |
 
-The uvular approximant has no dedicated glyph.
+The lowering mark on [ʁ̞] distinguishes the uvular approximant from the fricative [ʁ].
 
 ### Sibilant / postalveolar bin
 
@@ -581,13 +575,13 @@ Precomposed `ä` and decomposed `ä` both select Greek `α`. As a practical qua
 | /β/ | mapped to Neo-CMEPA voiced fricative `β` |
 | /ɸ/ | approximated to contextual /f/ territory: onset `f`, coda `ff` |
 | /ʋ ɰ/ | approximated to `w`, then rendered contextually as `w` or `ў` |
-| /ʝ/ | approximated as consonantal yod `y` |
+| /ʝ/ | approximated as consonantal yod `ј` |
 | /ɥ/ | approximated as yod + `w` |
 | /ɦ/ | approximated to `h` |
 | /ʔ/ | approximated to `h` |
 | /χ ħ ʜ ɧ/ | approximated toward `kh` |
 | syllabic consonants | rendered with `ը` before the consonant |
-| nonsyllabic front vowels | approximated to yod, then rendered as `й` or `y` by position |
+| nonsyllabic front vowels | approximated to yod `ј` |
 | nonsyllabic back vowels | approximated to `w`, then rendered as `ў` or `w` by position |
 
 If a symbol still cannot be handled, it is marked explicitly rather than silently deleted.
@@ -649,7 +643,7 @@ If a bizarre grapheme performs better, it is preferred.
 ## Example Neo-CMEPA 4.0 alpha output
 
 ```text
-Σwɛt σɔң fаll аll κνɪkht гнаt hwȇll wɔɔրd րɛɛd րɔɔ'tը fáá'dըր θаңk yа ай аў ժа
+Σwɛt σɔң fаll аll κνɪkht гнаt hwéll wɔɔρd ρɛɛd ρɔɔ'tը fáá'dըρ θаңk ја ај аў ժа
 ```
 
 This example is regression-tested against the alpha converter with all optional

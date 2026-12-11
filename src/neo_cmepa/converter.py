@@ -9,7 +9,7 @@ import unicodedata
 
 
 class NeoCMEPAConverter:
-    VERSION = '4.0.0a1'
+    VERSION = '4.0.0a2'
     IPA_DELIMS = {'/', '[', ']', '⟨', '⟩', '‿'}
     STRESS_MARKS = {'ˈ', 'ˌ', '‖', '¦', 'ʼ'}
     SYL_MARKS = {'.', '·', '|'}
@@ -78,13 +78,13 @@ class NeoCMEPAConverter:
         'p', 'b', 't', 'd', 'k', 'g', 'f', 'ɸ', 'v',
         'θ', 'ð', 's', 'ɬ', 'z', 'ʃ', 'ʒ', 't͡ʃ', 'd͡ʒ',
         'm', 'n', 'ɲ', 'ɳ', 'ŋ', 'l', 'ɫ', 'ʎ', 'ʟ', 'ɭ',
-        'r', 'ɹ', 'ɻ', 'ɾ', 'ɽ', 'ʀ', 'ʁ'
+        'r', 'ɹ', 'ɻ', 'ɾ', 'ɽ', 'ʀ', 'ʁ', 'ʁ̞'
     }
 
     # Same-syllable fallback is deliberately graphic and conservative: only
     # ordinary Latin output letters are doubled in the coda syllable. Contextual
     # Neo-CMEPA codas that already render as doubled/non-Latin forms, such as
-    # coda f -> ff, coda l -> ll, s -> σ, and r -> ր, are not given extra
+    # coda f -> ff, coda l -> ll, s -> σ, and r -> ρ, are not given extra
     # fallback spelling. Same-syllable k becomes ck, not kk.
     SAME_SYLLABLE_LATIN_GEMINATION_PREFIX = {
         'p': 'p', 'b': 'b', 't': 't', 'd': 'd', 'k': 'c',
@@ -94,8 +94,8 @@ class NeoCMEPAConverter:
 
     EXACT_CONSONANTS = {
         'p': 'p', 'b': 'b', 't': 't', 'd': 'd', 'k': 'k', 'g': 'ґ',
-        'f': 'f', 'v': 'վ', 'm': 'm', 'n': 'n', 'ŋ': 'ң', 'l': 'l', 'r': 'ր', 'ɹ': 'r', 'ɻ': 'r',
-        'w': 'w', 'ʍ': 'hw', 'j': 'y', 's': 'σ', 'z': 'z', 'h': 'h',
+        'f': 'f', 'v': 'վ', 'm': 'm', 'n': 'n', 'ŋ': 'ң', 'l': 'l', 'r': 'ρ', 'ɹ': 'r', 'ɻ': 'r',
+        'w': 'w', 'j': 'ј', 'ʍ': 'hw', 's': 'σ', 'z': 'z', 'h': 'h',
         'θ': 'θ', 'ð': 'δ', 'ʃ': 'ş', 'ʒ': 'ժ',
         't͡ʃ': 'ч', 'tʃ': 'ч', 'ʧ': 'ч',
         'd͡ʒ': 'џ', 'dʒ': 'џ', 'ʤ': 'џ',
@@ -123,15 +123,16 @@ class NeoCMEPAConverter:
         'β': ('β', "Mapped IPA bilabial fricative 'β' to Neo-CMEPA voiced fricative beta 'β'."),
         'ɸ': ('f', "Approximated bilabial fricative 'ɸ' to contextual Neo-CMEPA /f/."),
         'ʋ': ('w', "Approximated labiodental approximant 'ʋ' to 'w'."),
-        'ʝ': ('y', "Approximated voiced palatal fricative 'ʝ' to Latin 'y'."),
+        'ʝ': ('ј', "Approximated voiced palatal fricative 'ʝ' to Cyrillic 'ј'."),
         'ɦ': ('h', "Approximated breathy 'ɦ' to 'h'."),
         'ʔ': ('h', "Approximated glottal stop 'ʔ' to 'h'."),
         'ɲ': ('n', "Approximated palatal nasal 'ɲ' to 'n'."),
         'ɳ': ('n', "Approximated retroflex nasal 'ɳ' to 'n'."),
-        'ɾ': ('ր', "Approximated flap 'ɾ' to Armenian 'ր'."),
-        'ɽ': ('ր', "Approximated retroflex flap 'ɽ' to Armenian 'ր'."),
-        'ʀ': ('р', "Approximated uvular trill 'ʀ' to Cyrillic 'р'."),
-        'ʁ': ('р', "Approximated uvular fricative 'ʁ' to Cyrillic 'р'."),
+        'ɾ': ('ρ', "Approximated flap 'ɾ' to Greek 'ρ'."),
+        'ɽ': ('ρ', "Approximated retroflex flap 'ɽ' to Greek 'ρ'."),
+        'ʀ': ('ρ', "Approximated uvular trill 'ʀ' to Greek 'ρ'."),
+        'ʁ': ('ρ', "Approximated uvular fricative 'ʁ' to Greek 'ρ'."),
+        'ʁ̞': ('р', "Approximated the uvular approximant 'ʁ̞' to Cyrillic 'р'."),
         'ɮ': ('z', "Approximated voiced lateral fricative 'ɮ' to 'z'."),
         'ɫ': ('l', "Mapped dark l 'ɫ' through the Middle-English coda heuristic: onset 'l', coda 'll'."),
         'ʎ': ('l', "Approximated palatal lateral 'ʎ' to contextual Neo-CMEPA /l/."),
@@ -181,7 +182,7 @@ class NeoCMEPAConverter:
             geminate_diphthong_glides: When True, an unmarked intervocalic /j w/
                 supplies both coda and onset spellings. A final /j/ or /w/ offglide
                 before a vowel-starting next syllable is repeated as consonantal
-                y/w at that next syllable onset. Across word boundaries, the
+                ј/w at that next syllable onset. Across word boundaries, the
                 joined sequence is rendered as one prosodic word.
             universal_gemination: When True, an existing coda consonant is
                 copied forward across a syllable or same-line word boundary when
@@ -222,7 +223,7 @@ class NeoCMEPAConverter:
         for i, ch in enumerate(line):
             if ch.isalpha():
                 # Preserve the trial vowels and an isolated word-final sigma.
-                if ch in {'ɪ', 'ɛ', 'ς'} or (ch == 'α' and not line.startswith('αι', i)):
+                if ch in {'ɪ', 'ς'} or (ch == 'α' and not line.startswith('αι', i)):
                     return line
                 return line[:i] + ch.upper() + line[i + 1:]
         return line
@@ -516,7 +517,7 @@ class NeoCMEPAConverter:
             return 'n'
         if token in {'ɫ', 'ʎ', 'ʟ', 'ɭ'}:
             return 'l'
-        if token in {'ɹ', 'ɻ', 'ɾ', 'ɽ', 'ʀ', 'ʁ'}:
+        if token in {'ɹ', 'ɻ', 'ɾ', 'ɽ', 'ʀ', 'ʁ', 'ʁ̞'}:
             return 'r'
         return token
 
@@ -676,6 +677,9 @@ class NeoCMEPAConverter:
             central_marks = {'̈', '̠' if base == 'a' else '̟'}
             if any(mark in central_marks for mark in marks):
                 tok = 'ä' + ''.join(mark for mark in marks if mark not in central_marks)
+        uvular_approximant = base == 'ʁ' and '̞' in marks
+        if uvular_approximant:
+            tok = tok.replace('̞', '')
         nonsyllabic = '̯' in tok or '̑' in tok
         palatal = 'ʲ' in tok
         labial = 'ʷ' in tok
@@ -694,6 +698,9 @@ class NeoCMEPAConverter:
 
         if stripped == '':
             return []
+
+        if uvular_approximant:
+            stripped = 'ʁ̞'
 
         if stripped == 'ɡ':
             self.note("Normalized IPA 'ɡ' to 'g'.")
@@ -985,8 +992,6 @@ class NeoCMEPAConverter:
                 if tok in self.APPROX_CONSONANTS:
                     self.note(self.APPROX_CONSONANTS[tok][1])
                 text = 'll' if intervocalic_onset else self.map_l_context(syll, i)
-            elif tok == 'j':
-                text = self.map_yod_context(syll, i)
             elif tok == 'w':
                 text = self.map_w_context(syll, i)
             else:
@@ -1027,15 +1032,6 @@ class NeoCMEPAConverter:
         if self.is_coda_context(syll, idx):
             return 'll'
         return 'l'
-
-    def map_yod_context(self, syll, idx):
-        # Falling diphthongs and explicit coda /j/ get Cyrillic short-i.
-        # Onset /j/ and palatalization yods get Latin y in 2.9.
-        has_vowel_before = any(u['vowel'] for u in syll[:idx])
-        has_vowel_after = any(u['vowel'] for u in syll[idx + 1:])
-        if has_vowel_before and not has_vowel_after:
-            return 'й'
-        return 'y'
 
     def map_w_context(self, syll, idx):
         # Falling diphthongs and explicit coda /w/ get Cyrillic short-u ў.
@@ -1112,7 +1108,7 @@ class NeoCMEPAConverter:
 
         if base in {'e', 'ɛ'}:
             if long:
-                return 'ȇ' if base == 'e' else 'ɛɛ'
+                return 'é' if base == 'e' else 'ɛɛ'
             if base != 'ɛ':
                 self.note(f"Approximated vowel {base!r} to Neo-CMEPA short /ɛ/.")
             return 'ɛ'

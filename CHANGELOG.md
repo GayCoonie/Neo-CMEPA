@@ -1,6 +1,14 @@
 # Changelog
 
-## 4.0 alpha
+## 4.0 alpha 2
+
+Package version `4.0.0a2`.
+
+- Use Cyrillic je `ј` for /j/ in every position, including yod from palatalization, diphthong offglides and their optional onset copies. Line-initial /j/ capitalizes to `Ј`.
+- Use Greek rho `ρ` for /r ɾ ɽ ʀ ʁ/. The approximants /ɹ ɻ/ keep Latin `r`, including in `ըr` for /ɚ ɝ/. The explicitly marked uvular approximant [ʁ̞] keeps Cyrillic `р`.
+- Restore acute `é` for /eː/. Apply normal line capitalization to open e, giving `Ɛ` for short /ɛ/ and `Ɛɛ` for long /ɛː/.
+
+## 4.0 alpha 1
 
 Experimental branch `v4.0-alpha` descends from 3.0.6. Package version `4.0.0a1`.
 
