@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.0 alpha 4
+
+Package version `4.0.0a4`.
+
+The Hob and Lowrie singing trial restored Latin `g v z` for /ɡ v z/ and doubled `óó` for /oː/. Velar /x/ takes `kh` and palatal /ç/ takes Greek `χ`.
+
+- Use Latin `y` for onset /j/ and Cyrillic short i `й` for a coda or falling offglide. A coda copied before a vowel supplies onset `y`, as in /wɪj ɑː/ → `Wịй'yá` with glide copying enabled. Syllabic /ɪ ɪ̈/ keeps `ị`.
+- Capitalize the first alphabetic character of a converted line using Unicode uppercase. Greek alpha becomes `Α`, and an isolated /s/ becomes `Σ` at line start. Lowercase word-final /s/ still uses `ς`.
+- Restore `dz` for /d͡z/, `z` for the /ɮ/ approximation, and `gg` and `zz` in the optional same-syllable coda-doubling fallback.
+
 ## 4.0 alpha 3
 
 Package version `4.0.0a3`.
