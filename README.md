@@ -52,7 +52,7 @@ These spellings are candidates for listening tests. The tables use lowercase out
 | /ʃ/ | `ш` | `ş` |
 | /ʒ/ | `ž` | `ժ` |
 | /v/ | `v` | `վ` |
-| /s/ | `σ`, `с`, `ß` | `σ` |
+| /s/ | `σ`, `с`, `ß` | `ς` at word end, `σ` elsewhere |
 | /r ɾ ɽ/ | `р` | `ր` |
 
 | Vowel | 3.0.6 | 4.0 alpha |
@@ -133,7 +133,7 @@ The alveolar trill /r/ and taps /ɾ ɽ/ use Armenian reh `ր` (U+0580). The appr
 | /f/ onset | `f` |
 | /f/ coda | `ff` |
 | /v/ | `վ` |
-| /s/ | `σ` |
+| /s/ | `ς` at word end, `σ` elsewhere |
 | /m/ | `m` |
 | /n/ | `n` |
 | /l/ onset | `l` |
@@ -170,14 +170,20 @@ The alveolar trill /r/ and taps /ɾ ɽ/ use Armenian reh `ր` (U+0580). The appr
 
 ## The `/s/` Rule
 
-Use Greek sigma `σ` (U+03C3) for /s/ at the beginning, middle and end of a word, including consonant clusters. Ordinary line capitalization gives `Σ` (U+03A3). Word-final /s/ uses the same `σ`.
+Use Greek final sigma `ς` (U+03C2) for /s/ at the end of an output word, including a word consisting of /s/ alone. Everywhere else, including onset clusters and word-internal codas, use `σ` (U+03C3). Line-initial `σ` capitalizes to `Σ` (U+03A3).
 
 | IPA | Output at line start | Output within a line |
 |---|---|---|
 | /sa/ | `Σа` | `σа` |
 | /sta/ | `Σtа` | `σtа` |
-| /as/ | `Аσ` | `аσ` |
-| /hɔrs/ | `Hɔրσ` | `hɔրσ` |
+| /as.ta/ | `Аσ'tа` | `аσ'tа` |
+| /as/ | `Аς` | `аς` |
+| /hɔrs/ | `Hɔրς` | `hɔրς` |
+| /s/ | `ς` | `ς` |
+| /at͡s/ | `Аtς` | `аtς` |
+| /t͡sa/ | `Tσа` | `tσа` |
+
+The choice follows the output word boundary. With default settings /as a/ gives `Аς а`. With universal gemination it becomes a single prosodic word, `Аσ'σа`, and both sigmas are internal.
 
 ---
 
@@ -511,7 +517,7 @@ These are explicitly recognized in both tied and untied forms.
 |---|---|
 | `tʃ`, `t͡ʃ`, `t͜ʃ`, `ʧ` | `ч` |
 | `dʒ`, `d͡ʒ`, `d͜ʒ`, `ʤ` | `џ` |
-| `t͡s`, `t͜s`, `ʦ` | `tσ` |
+| `t͡s`, `t͜s`, `ʦ` | `tς` at word end, `tσ` elsewhere |
 | `d͡z`, `d͜z`, `ʣ` | `dz` |
 
 ---

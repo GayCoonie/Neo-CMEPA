@@ -4,7 +4,7 @@
 
 Experimental branch `v4.0-alpha` descends from 3.0.6. Package version `4.0.0a1`.
 
-- Use `ґ ɠ ş ժ վ` for /ɡ ɣ ʃ ʒ v/. Spell /s/ with Greek `σ` across onsets, clusters and codas. Line-initial capitalization gives `Σ`. The /t͡s/ affricate uses `tσ`.
+- Use `ґ ɠ ş ժ վ` for /ɡ ɣ ʃ ʒ v/. Spell word-final /s/ with Greek `ς`, including isolated /s/. Elsewhere use `σ`, capitalized to `Σ` at line start. In a prosodic join, an internal /s/ uses `σ`. The /t͡s/ affricate uses `tς` finally and `tσ` elsewhere.
 - Give the trill /r/ and taps /ɾ ɽ/ Armenian reh `ր`. The approximants /ɹ ɻ/ use Latin `r`, and uvular /ʀ ʁ/ use Cyrillic `р`.
 - Use `áá ȇ į óó ū әә ɔɔ ɛɛ` for /aː eː iː oː uː æː ɔː ɛː/ respectively.
 - Use `у́ ӳ œu ը ẁ` for short /u y œ ə ʊ/ respectively. Syllabic /u/ takes Cyrillic у with combining acute, while /y/ takes Cyrillic ӳ with double acute.

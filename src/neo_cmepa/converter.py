@@ -118,7 +118,7 @@ class NeoCMEPAConverter:
         'ɕ': ('ş', "Approximated voiceless alveolo-palatal fricative 'ɕ' to 'ş'."),
         'ʐ': ('ժ', "Approximated voiced retroflex fricative 'ʐ' to 'ժ'."),
         'ʑ': ('ժ', "Approximated voiced alveolo-palatal fricative 'ʑ' to 'ժ'."),
-        't͡s': ('tσ', "Rendered affricate 't͡s' as digraph 'tσ'."),
+        't͡s': ('tσ', "Rendered affricate 't͡s' with t and a positional Greek sigma."),
         'd͡z': ('dz', "Rendered affricate 'd͡z' as digraph 'dz'."),
         'β': ('β', "Mapped IPA bilabial fricative 'β' to Neo-CMEPA voiced fricative beta 'β'."),
         'ɸ': ('f', "Approximated bilabial fricative 'ɸ' to contextual Neo-CMEPA /f/."),
@@ -221,8 +221,8 @@ class NeoCMEPAConverter:
     def capitalize_first_word(self, line):
         for i, ch in enumerate(line):
             if ch.isalpha():
-                # Preserve the short trial glyphs. The long digraph αι keeps its usual case.
-                if ch in {'ɪ', 'ɛ'} or (ch == 'α' and not line.startswith('αι', i)):
+                # Preserve the trial vowels and an isolated word-final sigma.
+                if ch in {'ɪ', 'ɛ', 'ς'} or (ch == 'α' and not line.startswith('αι', i)):
                     return line
                 return line[:i] + ch.upper() + line[i + 1:]
         return line
@@ -267,11 +267,16 @@ class NeoCMEPAConverter:
             no_syllabification=no_syllabification,
         )
         entries = []
-        for part in re.split(r'(\s+)', line):
+        # A single internal period is an IPA syllable boundary. Punctuation
+        # between written words ends the word even when there is no space.
+        for part in re.split(r'(\s+|\.{2,}|[,;!?…“”‘’"(){}]+)', line):
             if not part:
                 continue
             if part.isspace():
                 entries.append({'kind': 'sep', 'text': part})
+                continue
+            if all(ch in self.EDGE_PUNCT for ch in part):
+                entries.append({'kind': 'raw', 'text': part})
                 continue
             word_entry = self.parse_chunk_structure(part, **word_options)
             if word_entry is None:
@@ -338,7 +343,7 @@ class NeoCMEPAConverter:
     def render_entry(self, entry, *, no_syllabification=False):
         if entry['kind'] in {'sep', 'raw'}:
             return entry['text']
-        core = self.render_word(entry['syllables'], no_syllabification)
+        core = self.render_word(entry['syllables'], no_syllabification, word_final=not entry.get('join_next'))
         if entry.get('join_prev') and core:
             core = "'" + core
         return entry['leading'] + core + entry['trailing']
@@ -383,6 +388,7 @@ class NeoCMEPAConverter:
 
             if joined and not preserve_spacing:
                 sep['text'] = ''
+                left['join_next'] = True
                 right['join_prev'] = True
 
     def move_initial_consonant_across_word_boundary(self, left, right):
@@ -546,7 +552,7 @@ class NeoCMEPAConverter:
         syllables = self.prepare_syllables(word, no_syllabification=no_syllabification, **options)
         return self.render_word(syllables, no_syllabification)
 
-    def render_word(self, syllables, no_syllabification):
+    def render_word(self, syllables, no_syllabification, *, word_final=True):
         separator = '' if no_syllabification else "'"
         rendered = []
         previous_ends_in_vowel = False
@@ -556,7 +562,10 @@ class NeoCMEPAConverter:
                     syllable, after_vowel=no_syllabification and previous_ends_in_vowel,
                 ))
                 previous_ends_in_vowel = syllable[-1]['vowel']
-        return separator.join(rendered)
+        word = separator.join(rendered)
+        if word_final and word.endswith('σ'):
+            return word[:-1] + 'ς'
+        return word
 
     def prepare_syllables(self, word, *, resyllabify_output=False, geminate_diphthong_glides=False,
                           universal_gemination=False, strict_diphthongs=False, no_syllabification=False):

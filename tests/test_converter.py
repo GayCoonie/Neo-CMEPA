@@ -20,32 +20,45 @@ class ConverterTests(unittest.TestCase):
         expected = "Σwɛt σɔң fаll аll κνɪkht гнаt hwȇll wɔɔրd րɛɛd րɔɔ'tը fáá'dըր θаңk yа ай аў ժа"
         self.assertEqual(self.convert(source), expected)
 
-    def test_sigma_in_all_s_positions(self):
+    def test_sigma_at_syllable_and_word_boundaries(self):
         ipa = '/sa sta as asa as.a a.sa ast sks az za s z/'
-        expected = "σа σtа аσ а'σа аσ'а а'σа аσt σkσ аz zа σ z"
+        expected = "σа σtа аς а'σа аσ'а а'σа аσt σkς аz zа ς z"
         self.assertEqual(self.convert(ipa, capitalize_lines=False), expected)
         self.assertEqual(self.convert(ipa, no_syllabification=True, capitalize_lines=False),
-                         "σа σtа аσ аσа аσа аσа аσt σkσ аz zа σ z")
-        self.assertEqual(self.convert('sas\nsta\nas'), 'Σаσ\nΣtа\nАσ')
+                         "σа σtа аς аσа аσа аσа аσt σkς аz zа ς z")
+        self.assertEqual(self.convert('sas\nsta\nas'), 'Σаς\nΣtа\nАς')
         self.assertEqual(self.convert('/as a/', universal_gemination=True), "Аσ'σа")
+
+    def test_final_sigma_with_labels_case_punctuation_and_compounds(self):
+        text = '[chorus σ]\ns\nss\nsas-stas, (as)! s?\nt͡sa, at͡s!'
+        expected = '[chorus σ]\nς\nΣς\nΣаς-σtаς, (аς)! ς?\nTσа, аtς!'
+        for unmarked in (False, True):
+            with self.subTest(no_syllabification=unmarked):
+                self.assertEqual(self.convert(text, no_syllabification=unmarked), expected)
+                self.assertEqual(self.convert('/as,as as…as/', no_syllabification=unmarked),
+                                 'Аς,аς аς…аς')
+                self.assertEqual(self.convert('/ss/', capitalize_lines=False,
+                                              no_syllabification=unmarked), 'σς')
+        self.assertEqual(self.convert('/as a/', universal_gemination=True,
+                                      no_syllabification=True), 'Аς а')
 
     def test_consonant_spellings_keep_affricates_and_voicing_distinct(self):
         self.assertEqual(self.convert('/g ɡ ɣ v av s z ʃ ʒ tʃ dʒ ʍ ɛ/',
                                       capitalize_lines=False),
-                         'ґ ґ ɠ վ аվ σ z ş ժ ч џ hw ɛ')
+                         'ґ ґ ɠ վ аվ ς z ş ժ ч џ hw ɛ')
 
     def test_tied_and_untied_s_components(self):
         self.assertEqual(self.convert('/t͡s t͜s ʦ ts d͡z d͜z ʣ dz/', capitalize_lines=False),
-                         'tσ tσ tσ tσ dz dz dz dz')
+                         'tς tς tς tς dz dz dz dz')
 
     def test_fallback_doubling_obeys_alpha_spelling(self):
         # A blocked onset keeps these non-Latin codas single.
-        for ipa, spelling in [('s', 'σ'), ('g', 'ґ'), ('ʒ', 'ժ')]:
+        for ipa, medial, final in [('s', 'σ', 'ς'), ('g', 'ґ', 'ґ'), ('ʒ', 'ժ', 'ժ')]:
             with self.subTest(ipa=ipa):
                 self.assertEqual(self.convert(f'a{ipa} za', universal_gemination=True,
-                                              capitalize_lines=False), f'а{spelling} zа')
+                                              capitalize_lines=False), f'а{final} zа')
                 self.assertEqual(self.convert(f'a{ipa} a', universal_gemination=True,
-                                              capitalize_lines=False), f"а{spelling}'{spelling}а")
+                                              capitalize_lines=False), f"а{medial}'{medial}а")
 
     def test_unselected_long_vowels(self):
         self.assertEqual(self.convert('/ɑː äː ɐː ɪː ɨː ɵː ɒː ʊː ʉː/', capitalize_lines=False),
@@ -69,10 +82,10 @@ class ConverterTests(unittest.TestCase):
         output = io.StringIO()
         with patch('sys.stdin', io.StringIO('/svus ʍœ ɛː/')), redirect_stdout(output):
             self.assertEqual(main(['--no-capitalize-lines']), 0)
-        self.assertEqual(output.getvalue(), 'σվу́σ hwœu ɛɛ')
+        self.assertEqual(output.getvalue(), 'σվу́ς hwœu ɛɛ')
 
     def test_contextual_consonants(self):
-        self.assertEqual(self.convert("/sa sta as hɔrs/"), "Σа σtа аσ hɔրσ")
+        self.assertEqual(self.convert("/sa sta as hɔrs/"), "Σа σtа аς hɔրς")
         self.assertEqual(self.convert("/fa af af.a a.fa/"), "Fа аff аff'а а'fа")
         self.assertEqual(self.convert("/la al ɫa aɫ al.a a.la/"), "Lа аll lа аll аll'а а'lа")
 
