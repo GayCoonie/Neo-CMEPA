@@ -1,4 +1,4 @@
-# Neo-CMEPA 4.0 alpha 2
+# Neo-CMEPA 4.0 alpha 3
 
 **Licensing:** Owner-controlled code is **Expat (MIT) OR Apache-2.0** (`MIT OR Apache-2.0`): choose [Expat](LICENSE) or [Apache-2.0](LICENSE-APACHE). Original non-code is [CC BY 4.0](LICENSE-CC-BY-4.0). [Scope and prior grants](LICENSING.md) and [third-party exceptions](THIRD_PARTY_NOTICES.md) apply; these files do not relicense dependencies.
 
@@ -16,7 +16,7 @@ As a result, Neo-CMEPA is:
 - **empirically tuned**
 - and often **orthographically cursed**
 
-This branch contains the speculative IPA converter for sung trials. The current version is 4.0 alpha 2 (`4.0.0a2`). It starts from Neo-CMEPA 3.0.6. [Open the 4.0 alpha notebook in Colab](https://colab.research.google.com/github/GayCoonie/Neo-CMEPA/blob/v4.0-alpha/neo_cmepa_from_ipa.ipynb) · [Stable 3.0.6 baseline](https://github.com/GayCoonie/Neo-CMEPA/tree/56ddbbb55a760221415a5789719cb21be8ddb7ea)
+This branch contains the speculative IPA converter for sung trials. The current version is 4.0 alpha 3 (`4.0.0a3`). It starts from Neo-CMEPA 3.0.6. [Open the 4.0 alpha notebook in Colab](https://colab.research.google.com/github/GayCoonie/Neo-CMEPA/blob/v4.0-alpha/neo_cmepa_from_ipa.ipynb) · [Stable 3.0.6 baseline](https://github.com/GayCoonie/Neo-CMEPA/tree/56ddbbb55a760221415a5789719cb21be8ddb7ea)
 
 ---
 
@@ -41,11 +41,11 @@ Neo-CMEPA prioritizes:
 
 ---
 
-## The 4.0 alpha 2 trial
+## The 4.0 alpha 3 trial
 
-These spellings are candidates for listening tests. The tables use lowercase output. At the start of a line the converter capitalizes the first letter by default, preserving lowercase α and ɪ. Line-initial ɛ capitalizes to Ɛ, including Ɛɛ for /ɛː/. Use `--no-capitalize-lines` to compare lowercase graphemes directly.
+These spellings are candidates for listening tests. The tables use lowercase output. At the start of a line the converter capitalizes the first letter by default, preserving lowercase Greek α and isolated final sigma ς. Latin ị and ɛ capitalize to Ị and Ɛ, including Ɛɛ for /ɛː/. Use `--no-capitalize-lines` to compare lowercase graphemes directly.
 
-| Consonant | 3.0.6 | 4.0 alpha 2 |
+| Consonant | 3.0.6 | 4.0 alpha 3 |
 |---|---|---|
 | /ɡ/ | `g` | `ґ` |
 | /ɣ/ | `γ` | `ɠ` |
@@ -54,27 +54,33 @@ These spellings are candidates for listening tests. The tables use lowercase out
 | /v/ | `v` | `վ` |
 | /s/ | `σ`, `с`, `ß` | `ς` at word end, `σ` elsewhere |
 | /r ɾ ɽ ʀ ʁ/ | `р` | `ρ` |
+| /tʃ/ | `ч` | `č` |
+| /x/ | `kh` | `χ` |
+| /ç/ | `χ` | `χ` |
+| /z/ | `z` | `զ` |
 | /j/ | `y` or `й` | `ј` |
 
-| Vowel | 3.0.6 | 4.0 alpha 2 |
+| Vowel | 3.0.6 | 4.0 alpha 3 |
 |---|---|---|
-| /ə/ | `ă` | `ը` |
+| /a/ | `а` | `α` |
+| /ɪ ɪ̈/ | `ɪ` | `ị` |
+| /ə ʌ/ | `ă` | `ă` |
 | /œ/ | `ö` | `œu` |
 | /ʊ/ | `ұ` | `ẁ` |
-| /u/ | `у` | `у́` |
-| /y/ | `ü` | `ӳ` |
-| /aː/ | `á` | `áá` |
+| /u/ | `у` | `ú` |
+| /y/ | `ü` | `ү` |
+| /aː/ | `á` | `ả` |
 | /æː/ | `αι` | `әә` |
-| /eː/ | `é` | `é` |
+| /eː/ | `é` | `ė` |
 | /ɛː/ | `αι` | `ɛɛ` |
 | /iː/ | `í` | `į` |
-| /oː/ | `ó` | `óó` |
+| /oː/ | `ó` | `ũũ` |
 | /ɔː/ | `ò` | `ɔɔ` |
 | /uː/ | `ú` | `ū` |
 
-Alpha 2 restores acute `é` for /eː/ after the first alpha trial with `ȇ`. For /oː/ the trial uses the explicitly selected second-ranked candidate `óó`. The two accented u-shaped spellings for /u/ and /y/ both start with a Cyrillic letter. The first is `у́` (U+0443 U+0301), the second is `ӳ` (U+04F3). Likewise, `әә` for /æː/ uses two Cyrillic schwas (U+04D9), and `ը` for /ə/ is Armenian et (U+0568).
+Greek chi `χ` (U+03C7) serves both /ç/ and /x/. Armenian za `զ` (U+0566) serves /z/. Short /u/ uses Latin `ú` (U+00FA), and short /y/ uses Cyrillic straight u `ү` (U+04AF). The two letters of `ũũ` for /oː/ are Latin u with tilde (U+0169). The two letters of `әә` for /æː/ are Cyrillic schwas (U+04D9). Schwa and STRUT share Romanian `ă` (U+0103). Short /i ɨ/ follow KIT to `ị`, and short /ä/ shares Greek `α` with /a/.
 
-The alpha keeps `hw` for /ʍ/, `ɛ` for short /ɛ/, `ч` for /tʃ/, `лх` for voiceless laterals and `κν` and `гн` for historical /kn/ and /gn/ onsets. A marked or inferred falling offglide stays with its nucleus when another vowel follows. Optional glide copying can supply an onset to the following syllable.
+The alpha keeps `hw` for /ʍ/, `ɛ` for short /ɛ/, `лх` for voiceless laterals and `κν` and `гн` for historical /kn/ and /gn/ onsets. A marked or inferred falling offglide stays with its nucleus when another vowel follows. Optional glide copying can supply an onset to the following syllable.
 
 Retained from 2.8:
 
@@ -102,12 +108,12 @@ Retained from 2.6:
 - **/w/ uses two positional spellings**:
   - syllable-coda / diphthongal w-glide -> Belarusian short-u `ў`
   - onset / consonantal w -> `w`
-- **Line capitalization** applies to the first alphabetic character, with the short-vowel exceptions above.
+- **Line capitalization** applies to the first alphabetic character, with the lowercase α exception above.
 - **Optional resyllabification** can bias syllable division away from open checked-vowel syllables rather than using only the Maximum Onset Principle. Short non-schwa repair can apply across adjacent words; long-monophthong repair is word-internal only.
 - **Optional diphthong-glide gemination** can copy final diphthongal `ј` / `ў` into a following vowel-starting syllable as consonantal `ј` / `w`.
 - When optional short-vowel cross-word movement, glide gemination, or cross-word universal gemination happens, the affected words are rendered as a **single prosodically joined word** with apostrophes and no space.
 
-The trills /r ʀ/, taps /ɾ ɽ/ and uvular fricative /ʁ/ use Greek rho `ρ` (U+03C1). The approximants /ɹ ɻ/ use Latin `r`, and explicitly marked [ʁ̞] keeps Cyrillic `р`. The rhotic vowels /ɚ ɝ/ use schwa plus the approximant, `ըr`. See the fallback tables below for related consonants and vowels.
+The trills /r ʀ/, taps /ɾ ɽ/ and uvular fricative /ʁ/ use Greek rho `ρ` (U+03C1). The approximants /ɹ ɻ/ use Latin `r`, and explicitly marked [ʁ̞] keeps Cyrillic `р`. The rhotic vowels /ɚ ɝ/ use schwa plus the approximant, `ăr`. See the fallback tables below for related consonants and vowels.
 
 ---
 
@@ -141,7 +147,7 @@ The trills /r ʀ/, taps /ɾ ɽ/ and uvular fricative /ʁ/ use Greek rho `ρ` (U+
 | /w/ coda/offglide | `ў` |
 | /j/ onset/consonantal | `ј` |
 | /j/ coda/offglide | `ј` |
-| /z/ | `z` |
+| /z/ | `զ` |
 | /h/ | `h` |
 
 ### Special consonants
@@ -152,10 +158,10 @@ The trills /r ʀ/, taps /ɾ ɽ/ and uvular fricative /ʁ/ use Greek rho `ρ` (U+
 | /ð/ | `δ` | stable voiced dental |
 | /ʃ/ | `ş` | voiceless sh-like fricative |
 | /ʒ/ | `ժ` | voiced zh-like fricative |
-| /tʃ/ | `ч` | also used for tied/untied affricate variants |
+| /tʃ/ | `č` | also used for tied/untied affricate variants |
 | /dʒ/ | `џ` | explicit separate representation |
 | /ŋ/ | `ң` | velar nasal |
-| /x/ | `kh` | voiceless velar |
+| /x/ | `χ` | voiceless velar |
 | /ɣ/ | `ɠ` | voiced velar |
 | /ç/ | `χ` | voiceless palatal |
 | /ʍ/ | `hw` | explicit voiceless consonantal `w` |
@@ -171,16 +177,16 @@ Use Greek final sigma `ς` (U+03C2) for /s/ at the end of an output word, includ
 
 | IPA | Output at line start | Output within a line |
 |---|---|---|
-| /sa/ | `Σа` | `σа` |
-| /sta/ | `Σtа` | `σtа` |
-| /as.ta/ | `Аσ'tа` | `аσ'tа` |
-| /as/ | `Аς` | `аς` |
+| /sa/ | `Σα` | `σα` |
+| /sta/ | `Σtα` | `σtα` |
+| /as.ta/ | `ασ'tα` | `ασ'tα` |
+| /as/ | `ας` | `ας` |
 | /hɔrs/ | `Hɔρς` | `hɔρς` |
 | /s/ | `ς` | `ς` |
-| /at͡s/ | `Аtς` | `аtς` |
-| /t͡sa/ | `Tσа` | `tσа` |
+| /at͡s/ | `αtς` | `αtς` |
+| /t͡sa/ | `Tσα` | `tσα` |
 
-The choice follows the output word boundary. With default settings /as a/ gives `Аς а`. With universal gemination it becomes a single prosodic word, `Аσ'σа`, and both sigmas are internal.
+The choice follows the output word boundary. With default settings /as a/ gives `ας α`. With universal gemination it becomes a single prosodic word, `ασ'σα`, and both sigmas are internal.
 
 ---
 
@@ -197,10 +203,10 @@ Neo-CMEPA 4.0 alpha doubles **/f/** in syllable coda and word coda position.
 
 | IPA | Output | Reason |
 |---|---|---|
-| /fa/ | `Fа` at line start, otherwise `fа` | onset /f/ |
-| /af/ | `Аff` at line start, otherwise `аff` | coda /f/ |
-| /af.a/ | `Аff'а` at line start, otherwise `аff'а` | syllable-coda /f/ |
-| /a.fa/ | `А'fа` at line start, otherwise `а'fа` | onset /f/ after a syllable boundary |
+| /fa/ | `Fα` at line start, otherwise `fα` | onset /f/ |
+| /af/ | `αff` | coda /f/ |
+| /af.a/ | `αff'α` | syllable-coda /f/ |
+| /a.fa/ | `α'fα` | onset /f/ after a syllable boundary |
 
 The same positional behavior is used when /ɸ/ is approximated into Neo-CMEPA /f/ territory.
 
@@ -221,12 +227,12 @@ Neo-CMEPA 4.0 alpha assumes Middle-English-oriented material. Because AI-generat
 
 | IPA | Output | Reason |
 |---|---|---|
-| /la/ | `Lа` at line start, otherwise `lа` | onset /l/ stays plain |
-| /al/ | `Аll` at line start, otherwise `аll` | coda /l/ uses dark-l spelling |
-| /ɫa/ | `Lа` at line start, otherwise `lа` | explicit dark l is suppressed in onset |
-| /aɫ/ | `Аll` at line start, otherwise `аll` | explicit dark l in coda |
-| /al.a/ | `Аll'а` at line start, otherwise `аll'а` | syllable-coda dark-l heuristic |
-| /a.la/ | `А'lа` at line start, otherwise `а'lа` | onset /l/ remains plain |
+| /la/ | `Lα` at line start, otherwise `lα` | onset /l/ stays plain |
+| /al/ | `αll` | coda /l/ uses dark-l spelling |
+| /ɫa/ | `Lα` at line start, otherwise `lα` | explicit dark l is suppressed in onset |
+| /aɫ/ | `αll` | explicit dark l in coda |
+| /al.a/ | `αll'α` | syllable-coda dark-l heuristic |
+| /a.la/ | `α'lα` | onset /l/ remains plain |
 
 The converter deliberately avoids `ll` in syllable onset because that tends to pull Suno toward a Spanish-like onset sound.
 
@@ -244,12 +250,12 @@ An explicit /j/, a yod from palatalization, and a front offglide in a falling di
 
 | IPA | Output | Reason |
 |---|---|---|
-| /ja/ | `Ја` at line start, otherwise `ја` | onset yod |
-| /nja/ | `Nја` at line start, otherwise `nја` | consonantal yod before vowel |
-| /aj/ | `Ај` at line start, otherwise `ај` | coda yod |
-| /aɪ/ | `Ај` at line start, otherwise `ај` | repaired falling diphthong |
+| /ja/ | `Јα` at line start, otherwise `јα` | onset yod |
+| /nja/ | `Nјα` at line start, otherwise `nјα` | consonantal yod before vowel |
+| /aj/ | `αј` | coda yod |
+| /aɪ/ | `αј` | repaired falling diphthong |
 | /ɔɪ/ | `Ɔј` at line start, otherwise `ɔј` | repaired falling diphthong |
-| /ajm/ | `Ајm` at line start, otherwise `ајm` | coda yod before final consonant |
+| /ajm/ | `αјm` | coda yod before final consonant |
 
 Nonsyllabic front vowels render as `ј` in onset and coda positions.
 
@@ -268,11 +274,11 @@ Neo-CMEPA uses `w` for a consonantal onset and `ў` for a diphthongal offglide.
 
 | IPA | Output | Reason |
 |---|---|---|
-| /wa/ | `Wа` at line start, otherwise `wа` | consonantal onset /w/ |
-| /aw/ | `Аў` at line start, otherwise `аў` | coda /w/ offglide |
-| /aʊ/ | `Аў` at line start, otherwise `аў` | repaired falling diphthong |
-| /awt/ | `Аўt` at line start, otherwise `аўt` | diphthongal /w/ before final consonant |
-| /ʍa/ | `Hwа` at line start, otherwise `hwа` | voiceless consonantal /w/ cluster |
+| /wa/ | `Wα` at line start, otherwise `wα` | consonantal onset /w/ |
+| /aw/ | `αў` | coda /w/ offglide |
+| /aʊ/ | `αў` | repaired falling diphthong |
+| /awt/ | `αўt` | diphthongal /w/ before final consonant |
+| /ʍa/ | `Hwα` at line start, otherwise `hwα` | voiceless consonantal /w/ cluster |
 
 Nonsyllabic back vowels are first normalized to /w/, then rendered according to syllable position.
 
@@ -286,14 +292,14 @@ Each row shows the output for a syllabic vowel, with and without the IPA length 
 
 | IPA | Short | Long | IPA | Short | Long |
 |---|---|---|---|---|---|
-| /a/ | `а` | `áá` | /e/ | `ɛ` | `é` |
+| /a/ | `α` | `ả` | /e/ | `ɛ` | `ė` |
 | /ä/ | `α` | `á` | /ɛ/ | `ɛ` | `ɛɛ` |
-| /ɑ/ | `ա` | `á` | /i/ | `ɪ` | `į` |
-| /æ/ | `ә` | `әә` | /ɪ/ | `ɪ` | `í` |
-| /ə/ | `ը` | `ը` | /u/ | `у́` | `ū` |
+| /ɑ/ | `ա` | `á` | /i/ | `ị` | `į` |
+| /æ/ | `ә` | `әә` | /ɪ/ | `ị` | `í` |
+| /ə/ | `ă` | `ă` | /u/ | `ú` | `ū` |
 | /ø/ | `ö` | `ő` | /ʊ/ | `ẁ` | `ú` |
-| /œ/ | `œu` | `ő` | /o/ | `ɔ` | `óó` |
-| /y/ | `ӳ` | `ű` | /ɔ/ | `ɔ` | `ɔɔ` |
+| /œ/ | `œu` | `ő` | /o/ | `ɔ` | `ũũ` |
+| /y/ | `ү` | `ű` | /ɔ/ | `ɔ` | `ɔɔ` |
 | /ʏ/ | `ü` | `ű` | /ɤ/ | `ơ` | `ơ` |
 | /ɯ/ | `ư` | `ư` | | | |
 
@@ -307,13 +313,13 @@ Typical examples:
 
 | IPA | Neo-CMEPA 4.0 alpha |
 |---|---|
-| /aɪ/ | `ај` |
-| /aʊ/ | `аў` |
+| /aɪ/ | `αј` |
+| /aʊ/ | `αў` |
 | /ɔɪ/ | `ɔј` |
-| /aj/ | `ај` |
-| /aw/ | `аў` |
+| /aj/ | `αј` |
+| /aw/ | `αў` |
 
-Unmarked closing diphthongs in sloppy IPA are repaired only for high offglides. An offglide belongs to the preceding vowel through syllabification. For example, /aːɪə/ gives `ááј'ը` before line capitalization. Use /a.i/ for two separate vowel nuclei. Plain intervocalic /j w/ remain eligible onsets under default syllabification, as in /ajə/ → `а'јը` and /awə/ → `а'wը`. An explicit boundary fixes the intended side in /aj.ə/ versus /a.jə/.
+Unmarked closing diphthongs in sloppy IPA are repaired only for high offglides. An offglide belongs to the preceding vowel through syllabification. For example, /aːɪə/ gives `ảј'ă` before line capitalization. Use /a.i/ for two separate vowel nuclei. Plain intervocalic /j w/ remain eligible onsets under default syllabification, as in /ajə/ → `α'јă` and /awə/ → `α'wă`. An explicit boundary fixes the intended side in /aj.ə/ versus /a.jə/.
 
 ---
 
@@ -324,7 +330,7 @@ Unmarked closing diphthongs in sloppy IPA are repaired only for high offglides. 
 Paste section labels such as `[Verse 1]` and `[softly, with harmony]` on their own lines. The converter copies those lines exactly, including case, indentation, and punctuation. The rule applies across the whole input and works with every conversion mode.
 
 - If at most half of the **nonblank** lines are fully enclosed in square brackets, those lines pass through unchanged.
-- If more than half are bracketed, the converter reads the entire input as IPA. A single line such as `[aɪ]` therefore still converts to `Ај`.
+- If more than half are bracketed, the converter reads the entire input as IPA. A single line such as `[aɪ]` therefore still converts to `αј`.
 - A label and lyrics on the same line, such as `[Verse] aɪ`, go through ordinary conversion.
 
 ## Input and output modes
@@ -337,9 +343,9 @@ The Python keywords and CLI flags below can be combined. All three options are o
 | `no_syllabification=True` / `--no-syllabification` | Ignore syllable marks inside words, omit output apostrophes, and preserve the original word and line spacing. Sentence punctuation and compound hyphens are retained. |
 | `geminate_diphthong_glides=True` / `--geminate-diphthong-glides` | A single unmarked intervocalic /j w/ gets both the coda and the onset spelling. A closing glide can also be copied before a following vowel. |
 
-With strict input, /diuf/ and /di.uf/ both yield `dɪ'у́ff`, /djuf/ and [di̯uf] yield `dју́ff`, and /diwf/ and [diu̯f] yield `dɪўff` (lowercase examples). Without output syllable markers, strict /diuf/ gives `dɪу́ff`. Without strict input, removing the dot from /di.uf/ lets ordinary diphthong repair give `dɪўff`.
+With strict input, /diuf/ and /di.uf/ both yield `dị'úff`, /djuf/ and [di̯uf] yield `dјúff`, and /diwf/ and [diu̯f] yield `dịўff` (lowercase examples). Without output syllable markers, strict /diuf/ gives `dịúff`. Without strict input, removing the dot from /di.uf/ lets ordinary diphthong repair give `dịўff`.
 
-In output without syllable markers, /af al afa ala/ gives `аff аll аffа аllа`. Each `ff` or `ll` spells one coda or intervocalic phoneme. Word-initial /fa la/ gives `fа lа`. This mode skips checked-vowel resyllabification and universal consonant gemination. With glide copying enabled and line capitalization disabled, /eje ewe/ gives `ɛјјɛ ɛўwɛ`, and /aj a/ gives `ај ја` with its original space. Punctuation and line breaks block cross-word copying.
+In output without syllable markers, /af al afa ala/ gives `αff αll αffα αllα`. Each `ff` or `ll` spells one coda or intervocalic phoneme. Word-initial /fa la/ gives `fα lα`. This mode skips checked-vowel resyllabification and universal consonant gemination. With glide copying enabled and line capitalization disabled, /eje ewe/ gives `ɛјјɛ ɛўwɛ`, and /aj a/ gives `αј јα` with its original space. Punctuation and line breaks block cross-word copying.
 
 ## Default syllable boundary rule
 
@@ -353,9 +359,9 @@ This applies whether the IPA already marks syllables or not.
 
 | IPA | Output |
 |---|---|
-| /faː.dər/ | `Fáá'dըρ` at line start, otherwise `fáá'dըρ` |
-| /rɔː.tə/ | `Ρɔɔ'tը` at line start, otherwise `ρɔɔ'tը` |
-| /dʒeː.nə.ra.li/ | `Џé'nը'ρа'lɪ` at line start, otherwise `џé'nը'ρа'lɪ` |
+| /faː.dər/ | `Fả'dăρ` at line start, otherwise `fả'dăρ` |
+| /rɔː.tə/ | `Ρɔɔ'tă` at line start, otherwise `ρɔɔ'tă` |
+| /dʒeː.nə.ra.li/ | `Џė'nă'ρα'lị` at line start, otherwise `џė'nă'ρα'lị` |
 
 The apostrophe is used for **syllable structure control**, not stress marking. Explicit IPA syllable marks are `.`, `·`, and `|`; IPA undertie `‿` is ignored as a delimiter and does not create a syllable boundary.
 
@@ -383,10 +389,10 @@ When a consonant moves across a word boundary, the two words are rendered as a s
 
 | IPA | Default output | With `RESYLLABIFY_OUTPUT = True` |
 |---|---|---|
-| /ata/ | `А'tа` | `Аt'а` |
-| /a pa/ | `А pа` | `Аp'а` |
-| /faːdər/ | `Fáá'dըρ` | `Fáád'ըρ` |
-| /meː toː ðə/ | `Mé tóó δը` | `Mé tóó δը` |
+| /ata/ | `α'tα` | `αt'α` |
+| /a pa/ | `α pα` | `αp'α` |
+| /faːdər/ | `Fả'dăρ` | `Fảd'ăρ` |
+| /meː toː ðə/ | `Mė tũũ δă` | `Mė tũũ δă` |
 
 The cross-word version removes the space only when a phoneme actually moves across the boundary. Long-vowel repair does not remove spaces across word boundaries.
 
@@ -411,11 +417,11 @@ With syllable markers enabled, cross-word copying joins the affected words with 
 |---|---|---|
 | /eje/ | `Ɛ'јɛ` | `Ɛј'јɛ` |
 | /e.je/ | `Ɛ'јɛ` | `Ɛ'јɛ` |
-| /aj a/ | `Ај а` | `Ај'ја` |
-| /aw a/ | `Аў а` | `Аў'wа` |
-| /aɪə/, /aɪ̯ə/ | `Ај'ը` | `Ај'јը` |
-| /aʊə/, /aʊ̯ə/ | `Аў'ը` | `Аў'wը` |
-| /aj.a/ | `Ај'а` | `Ај'ја` |
+| /aj a/ | `αј α` | `αј'јα` |
+| /aw a/ | `αў α` | `αў'wα` |
+| /aɪə/, /aɪ̯ə/ | `αј'ă` | `αј'јă` |
+| /aʊə/, /aʊ̯ə/ | `αў'ă` | `αў'wă` |
+| /aj.a/ | `αј'α` | `αј'јα` |
 
 This option can be used independently or together with resyllabification.
 
@@ -439,11 +445,11 @@ When universal gemination succeeds across a word boundary, the two words are ren
 
 | IPA | Default output | With `UNIVERSAL_GEMINATION = True` | Reason |
 |---|---|---|---|
-| /ap.a/ | `Аp'а` | `Аp'pа` | coda /p/ is copied forward into a vowel-starting syllable |
-| /ap.ə/ | `Аp'ը` | `Аp'pը` | bare schwa still receives the copied coda consonant |
-| /al.a/ | `Аll'а` | `Аll'lа` | coda /l/ is copied forward as onset plain `l`, never onset `ll` |
-| /as.pa/ | `Аσ'pа` | `Аσ'σpа` | coda /s/ can blend with following /p/ as an `sp`-type onset |
-| /ap a/ | `Аp а` | `Аp'pа` | cross-word coda copying joins the words |
+| /ap.a/ | `αp'α` | `αp'pα` | coda /p/ is copied forward into a vowel-starting syllable |
+| /ap.ə/ | `αp'ă` | `αp'pă` | bare schwa still receives the copied coda consonant |
+| /al.a/ | `αll'α` | `αll'lα` | coda /l/ is copied forward as onset plain `l`, never onset `ll` |
+| /as.pa/ | `ασ'pα` | `ασ'σpα` | coda /s/ can blend with following /p/ as an `sp`-type onset |
+| /ap a/ | `αp α` | `αp'pα` | cross-word coda copying joins the words |
 
 ### Same-syllable fallback
 
@@ -453,12 +459,12 @@ This fallback does not join separate words. Word-internal syllables still remain
 
 | IPA | Default output | With `UNIVERSAL_GEMINATION = True` | Reason |
 |---|---|---|---|
-| /ap.ta/ | `Аp'tа` | `Аpp'tа` | /pt/ is not treated as a feasible following onset, so coda `p` doubles in the left syllable |
-| /ap ta/ | `Аp tа` | `Аpp tа` | same-syllable fallback occurs, but the words remain separated |
-| /ak.ta/ | `Аk'tа` | `Аck'tа` | same-syllable duplicated coda `k` uses `ck`, not `kk` |
-| /ak ta/ | `Аk tа` | `Аck tа` | same-syllable fallback does not create a cross-word join |
+| /ap.ta/ | `αp'tα` | `αpp'tα` | /pt/ is not treated as a feasible following onset, so coda `p` doubles in the left syllable |
+| /ap ta/ | `αp tα` | `αpp tα` | same-syllable fallback occurs, but the words remain separated |
+| /ak.ta/ | `αk'tα` | `αck'tα` | same-syllable duplicated coda `k` uses `ck`, not `kk` |
+| /ak ta/ | `αk tα` | `αck tα` | same-syllable fallback does not create a cross-word join |
 
-The fallback uses an explicit inventory of coda spellings such as `pp`, `bb`, `tt`, `dd`, `ck`, `mm`, `nn` and `zz`. Coda `ff` and `ll` already encode a single consonant. Copied onset /l/ takes one `l`.
+The fallback uses an explicit inventory of coda spellings such as `pp`, `bb`, `tt`, `dd`, `ck`, `mm` and `nn`. Armenian `զ` takes a single letter in this fallback. Coda `ff` and `ll` already encode a single consonant. Copied onset /l/ takes one `l`.
 
 This option can be used independently or together with resyllabification and diphthong-glide gemination.
 
@@ -466,15 +472,15 @@ This option can be used independently or together with resyllabification and dip
 
 # Conditional syllable-initial consonant clusters
 
-Syllable-initial /kn/ and /gn/ use `κν` and `гн`. Elsewhere /k g n/ use `k ґ n`. For example, /a.gna/ gives `а'гна` and /ag.na/ gives `аґ'nа`. A boundary in the IPA is respected.
+Syllable-initial /kn/ and /gn/ use `κν` and `гн`. Elsewhere /k g n/ use `k ґ n`. For example, /a.gna/ gives `α'гнα` and /ag.na/ gives `αґ'nα`. A boundary in the IPA is respected.
 
 ### Examples
 
 | IPA | Neo-CMEPA 4.0 alpha |
 |---|---|
-| /knixt/ | `Κνɪkht` at line start, otherwise `κνɪkht` |
-| /gnat/ | `Гнаt` at line start, otherwise `гнаt` |
-| /ka na/ | `Kа nа` at line start, otherwise `kа nа` |
+| /knixt/ | `Κνịχt` at line start, otherwise `κνịχt` |
+| /gnat/ | `Гнαt` at line start, otherwise `гнαt` |
+| /ka na/ | `Kα nα` at line start, otherwise `kα nα` |
 
 These rules exist to preserve historically intended consonants that modern-English-biased models often suppress, without changing the ordinary mappings of /k/, /g/, and /n/.
 
@@ -510,10 +516,10 @@ These are explicitly recognized in both tied and untied forms.
 
 | IPA input | Neo-CMEPA 4.0 alpha |
 |---|---|
-| `tʃ`, `t͡ʃ`, `t͜ʃ`, `ʧ` | `ч` |
+| `tʃ`, `t͡ʃ`, `t͜ʃ`, `ʧ` | `č` |
 | `dʒ`, `d͡ʒ`, `d͜ʒ`, `ʤ` | `џ` |
 | `t͡s`, `t͜s`, `ʦ` | `tς` at word end, `tσ` elsewhere |
-| `d͡z`, `d͜z`, `ʣ` | `dz` |
+| `d͡z`, `d͜z`, `ʣ` | `dզ` |
 
 ---
 
@@ -553,13 +559,14 @@ The voiced and voiceless sh-like series are not collapsed together.
 | /ɐ/ | short `ă`, long `á` |
 | /ɶ/ | short `œu`, long `ő` |
 | /ɒ/ | short `ɔ`, long `ò` |
-| /ɘ ɜ ɞ/ | `ը` |
-| /ɨ/ | short `ɪ`, long `í`, nonsyllabic forms become yod |
+| /ɚ ɝ/ | `ăr` |
+| /ɘ ɜ ɞ/ | `ă` |
+| /ɨ/ | short `ị`, long `í`, nonsyllabic forms become yod |
 | /ʉ/ | short `ẁ`, long `ú`, nonsyllabic forms become a w-glide |
 | /ɵ/ | short `ɔ`, long `ó` |
 | /ʌ ʌː/ | `ă` |
 
-Precomposed `ä` and decomposed `ä` both select Greek `α`. As a practical quantization, retracted `a̠`, advanced `ɑ̟`, and centralized `ɑ̈` also select that central bin. Other fine phonetic detail can still be approximated. For example, `æ̝` stays in the ash bin, and `ɤ̟` keeps `ơ`. The vowel spelling changes only when the segment is a nucleus. In `/aʊ̯/` the marked offglide is still `ў`.
+Precomposed `ä` and decomposed `ä` both enter the /ä/ bin. Its short spelling is Greek `α`, shared with /a/. Its long spelling is `á`, while /aː/ uses `ả`. As a practical quantization, retracted `a̠`, advanced `ɑ̟`, and centralized `ɑ̈` also select that central bin. Other fine phonetic detail can still be approximated. For example, `æ̝` stays in the ash bin, and `ɤ̟` keeps `ơ`. The vowel spelling changes only when the segment is a nucleus. In `/aʊ̯/` the marked offglide is still `ў`.
 
 ### Other common consonant approximations
 
@@ -569,7 +576,7 @@ Precomposed `ä` and decomposed `ä` both select Greek `α`. As a practical qua
 | /c q ɢ ɟ/ | approximated to `k` or `ґ` |
 | /ʈ ɖ/ | approximated to `t` / `d` |
 | /ɲ ɳ/ | approximated to `n` |
-| /ɮ/ | approximated to `z` |
+| /ɮ/ | approximated to `զ` |
 | /ɫ/ | contextually mapped as dark-l territory: onset `l`, coda `ll` |
 | /ʎ ʟ ɭ/ | approximated to contextual /l/ territory |
 | /β/ | mapped to Neo-CMEPA voiced fricative `β` |
@@ -579,8 +586,8 @@ Precomposed `ä` and decomposed `ä` both select Greek `α`. As a practical qua
 | /ɥ/ | approximated as yod + `w` |
 | /ɦ/ | approximated to `h` |
 | /ʔ/ | approximated to `h` |
-| /χ ħ ʜ ɧ/ | approximated toward `kh` |
-| syllabic consonants | rendered with `ը` before the consonant |
+| /χ ħ ʜ ɧ/ | approximated toward `χ` |
+| syllabic consonants | rendered with `ă` before the consonant |
 | nonsyllabic front vowels | approximated to yod `ј` |
 | nonsyllabic back vowels | approximated to `w`, then rendered as `ў` or `w` by position |
 
@@ -643,7 +650,7 @@ If a bizarre grapheme performs better, it is preferred.
 ## Example Neo-CMEPA 4.0 alpha output
 
 ```text
-Σwɛt σɔң fаll аll κνɪkht гнаt hwéll wɔɔρd ρɛɛd ρɔɔ'tը fáá'dըρ θаңk ја ај аў ժа
+Σwɛt σɔң fαll αll κνịχt гнαt hwėll wɔɔρd ρɛɛd ρɔɔ'tă fả'dăρ θαңk јα αј αў ժα
 ```
 
 This example is regression-tested against the alpha converter with all optional

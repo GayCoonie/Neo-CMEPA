@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.0 alpha 3
+
+Package version `4.0.0a3`.
+
+- Use `č` for /tʃ/ and Greek `χ` for both /ç/ and /x/. The /χ ħ ʜ ɧ/ approximations also use `χ`.
+- Use Armenian `զ` for /z/ and the /ɮ/ approximation, and `dզ` for /d͡z/. The optional Latin coda-doubling fallback now leaves `զ` single.
+- Use Latin `ị` for syllabic KIT /ɪ ɪ̈/ and its short /i ɨ/ approximations. Line-initial `ị` capitalizes to `Ị`. A front offglide continues to use Cyrillic je `ј`.
+- Restore Romanian `ă` for schwa, merging its spelling with STRUT. Rhotic /ɚ ɝ/ give `ăr`, and syllabic consonants take `ă` before the consonant.
+- Use Greek lowercase `α` for short /a/ as well as /ä/. Use `ả`, `ė` and `ũũ` for /aː eː oː/ respectively. Short /u/ uses Latin `ú`, long /uː/ keeps `ū`, and short /y/ uses Cyrillic straight u `ү`.
+
 ## 4.0 alpha 2
 
 Package version `4.0.0a2`.
